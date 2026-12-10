@@ -7,10 +7,10 @@
 - [x] **Gestion des patients** — Afficher une liste de patients avec recherche, statuts, âge, objectif de suivi et CTA de création de dossier avec formulaire.
 - [x] **Prescriptions et agendas** — Afficher les documents de prescriptions et une vue semaine de l’agenda avec rendez-vous colorés par type et créneau vide.
 - [x] **Responsive et accessibilité de base** — Adapter la vitrine, l’auth et le dashboard aux écrans mobiles, conserver des boutons et libellés accessibles, et fournir des états lisibles pour les interactions.
-- [x] **Build et serving** — Conserver le serveur Webdev sur le port configuré, publier le manifeste `/manus-routes.json`, servir les assets parallax depuis le stockage public avec repli local, et faire passer `pnpm check` / `pnpm build`.
+- [x] **Build et serving** — Servir le site depuis le serveur Express (port configurable), servir les assets parallax depuis `client/public/assets`, et faire passer `pnpm check` / `pnpm build`.
 
 ## Suite backend recommandée
 
 - Remplacer les données de démonstration par les tables Drizzle `patients`, `prescriptions`, `appointments` et `audit_logs`.
-- Relier la connexion au flux d’authentification Manus/OAuth et protéger les procédures serveur par rôle.
+- ~~Connexion~~ : connexion propriétaire auto-hébergée faite (email + mot de passe haché, cookie de session httpOnly). Reste à protéger les futures procédures serveur avec `adminProcedure`.
 - Ajouter les mutations tRPC pour créer, modifier et archiver dossiers, prescriptions et rendez-vous.

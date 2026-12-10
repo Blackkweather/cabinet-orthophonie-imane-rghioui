@@ -4,7 +4,13 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import Annuler from "./pages/Annuler";
+import { Confidentialite, MentionsLegales } from "./pages/Legal";
+import Approche from "./pages/Approche";
+import Cabinet from "./pages/Cabinet";
+import Contact from "./pages/Contact";
 import Home from "./pages/Home";
+import Pro from "./pages/Pro";
 
 // NOTE: About pages
 // - When the app has many pages, lazy-load them instead of importing each one above:
@@ -17,9 +23,14 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path={"/dashboard"} component={Home} />
-      <Route path={"/auth"} component={Home} />
-      <Route path={"/praticien/cabinet-dorthophonie-imane-rghioui-tanger"} component={Home} />
+      <Route path={"/approche"} component={Approche} />
+      <Route path={"/cabinet"} component={Cabinet} />
+      <Route path={"/contact"} component={Contact} />
+      <Route path={"/mentions-legales"} component={MentionsLegales} />
+      <Route path={"/confidentialite"} component={Confidentialite} />
+      <Route path={"/annuler"} component={Annuler} />
+      <Route path={"/auth"} component={Pro} />
+      <Route path={"/dashboard"} component={Pro} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

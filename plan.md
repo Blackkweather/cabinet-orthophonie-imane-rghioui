@@ -35,5 +35,4 @@ Editorial wellness photography with soft architectural light, warm sand, mineral
 - `client/src/pages/Home.tsx` contient les quatre surfaces : vitrine, authentification, dashboard, et onglets de gestion.
 - `client/src/index.css` porte le système visuel, le responsive, la composition parallax et les états de modales.
 - `client/public/assets/` contient les trois assets Nano Banana 3 de la scène, du plan moyen et du plan avant.
-- `client/public/manus-routes.json` décrit la route vitrine publique.
 - `drizzle/schema.ts` et `server/` restent prêts à recevoir les tables et procédures métier branchées sur la base gérée.
