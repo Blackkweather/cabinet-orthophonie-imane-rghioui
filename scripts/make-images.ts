@@ -18,16 +18,38 @@ type Card = {
   lines: string[];
   /** index of the line set in italic peach, like the site's headlines */
   accent: number;
+  /** When set, the share image is built from this photo instead of the Tanger scene. */
+  photo?: string;
 };
 
 import { CONDITIONS } from "../shared/conditions";
 
+/** Stock photos (see assets-src/photos/CREDITS.md): source file in assets-src/photos -> /assets/photo-<name>.webp */
+const PHOTOS: Record<string, string> = {
+  approche: "3985024", contact: "7447262", begaiement: "40092265", aphasie: "39192362",
+  autisme: "7943248", dyslexie: "41059075", retard: "36713062",
+};
+
+/** Cards whose photo is mirrored so its subject sits on the side opposite the headline. */
+/** Cards where the headline would cover the subject of the photo: keep the Tanger scene. */
+const SCENE_CARD = new Set(["begaiement"]);
+const FLOP = new Set(["dyslexie", "retard-de-langage"]);
+
+/** Portrait photos pre-cropped to a landscape band around the subjects. */
+const PHOTO_CROP: Record<string, { left: number; top: number; width: number; height: number }> = {
+  contact: { left: 0, top: 1030, width: 1600, height: 720 },
+};
+const photoSrc = (name: string) => {
+  const img = sharp(path.join(SRC, "photos", `${PHOTOS[name]}.jpg`));
+  return PHOTO_CROP[name] ? img.extract(PHOTO_CROP[name]) : img;
+};
+
 const CARDS: Card[] = [
   { file: "home", crop: { left: 980, top: 300, width: 1700, height: 893 }, side: "left", lines: ["Redonner", "du sens", "à chaque mot."], accent: 1 },
-  { file: "approche", crop: { left: 640, top: 420, width: 1500, height: 788 }, side: "left", lines: ["Écouter avant", "d’accompagner."], accent: 1 },
+  { file: "approche", crop: { left: 640, top: 420, width: 1500, height: 788 }, side: "left", lines: ["Écouter avant", "d’accompagner."], accent: 1, photo: "approche" },
   { file: "cabinet", crop: { left: 0, top: 180, width: 1700, height: 893 }, side: "right", lines: ["Un lieu calme", "pour avancer."], accent: 1 },
-  { file: "contact", crop: { left: 1250, top: 420, width: 1300, height: 683 }, side: "left", lines: ["On commence", "quand vous", "êtes prêt."], accent: 1 },
-  ...CONDITIONS.map(c => ({ file: c.slug, crop: c.card.crop, side: c.card.side, lines: c.card.lines, accent: c.card.lines.length - 1 })),
+  { file: "contact", crop: { left: 1250, top: 420, width: 1300, height: 683 }, side: "left", lines: ["On commence", "quand vous", "êtes prêt."], accent: 1, photo: "contact" },
+  ...CONDITIONS.map(c => ({ file: c.slug, crop: c.card.crop, side: (FLOP.has(c.slug) ? "left" : c.card.side) as "left" | "right", lines: c.card.lines, accent: c.card.lines.length - 1, photo: SCENE_CARD.has(c.slug) ? undefined : c.photo.name })),
 ];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -74,9 +96,12 @@ function overlay(c: Card) {
 async function ogImages() {
   await fs.mkdir(path.join(PUBLIC, "og"), { recursive: true });
   for (const c of CARDS) {
-    await sharp(SCENE)
-      .extract(c.crop)
-      .resize(W, H, { fit: "cover" })
+    const photo = c.photo ? photoSrc(c.photo) : null;
+    if (photo && FLOP.has(c.file)) photo.flop();
+    const base = photo
+      ? photo.resize(W, H, { fit: "cover", position: ({ begaiement: "top" } as Record<string, string>)[c.file] ?? "attention" })
+      : sharp(SCENE).extract(c.crop).resize(W, H, { fit: "cover" });
+    await base
       .modulate({ saturation: 0.92 })
       .composite([{ input: overlay(c) }])
       .jpeg({ quality: 84, mozjpeg: true })
@@ -118,6 +143,9 @@ async function art() {
   ];
   for (const [name, crop] of heroes) {
     await sharp(SCENE).extract(crop).resize({ width: 1920 }).webp({ quality: 72 }).toFile(path.join(out, `hero-${name}.webp`));
+  }
+  for (const name of Object.keys(PHOTOS)) {
+    await photoSrc(name).resize({ width: 1920, withoutEnlargement: true }).webp({ quality: 72 }).toFile(path.join(out, `photo-${name}.webp`));
   }
   console.log("assets/*.webp");
 }

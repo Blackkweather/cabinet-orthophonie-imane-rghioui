@@ -6,19 +6,16 @@ import { Link } from "wouter";
 import { ContactBand } from "./Home";
 import NotFound from "./NotFound";
 
-const HEROES = ["approche", "cabinet", "contact"];
-
 export default function Condition({ slug }: { slug: string }) {
   const c = findCondition(slug);
   const book = useBooking();
   if (!c) return <NotFound />;
   const seo = PAGES.find(p => p.path === `/troubles/${c.slug}`)!;
-  const hero = HEROES[CONDITIONS.indexOf(c) % HEROES.length];
   const others = CONDITIONS.filter(o => o.slug !== c.slug);
 
   return (
     <SiteLayout seo={seo}>
-      <section className="page-hero" style={{ "--hero": `url('/assets/hero-${hero}.webp')` } as React.CSSProperties}>
+      <section className="page-hero" style={{ "--hero": `url('/assets/photo-${c.photo.name}.webp')`, "--hero-pos": c.photo.pos } as React.CSSProperties}>
         <div className="page-hero-copy">
           <div className="eyebrow light"><span className="eyebrow-dot"></span> {c.name}</div>
           <h1>{c.h1[0]}<br /><i>{c.h1[1]}</i></h1>

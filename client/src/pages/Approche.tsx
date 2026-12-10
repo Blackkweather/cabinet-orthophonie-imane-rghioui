@@ -14,7 +14,7 @@ const STEPS = [
 export default function Approche() {
   return (
     <SiteLayout seo={seo}>
-      <section className="page-hero" style={{ "--hero": "url('/assets/hero-approche.webp')" } as React.CSSProperties}>
+      <section className="page-hero" style={{ "--hero": "url('/assets/photo-approche.webp')", "--hero-pos": "70% 35%" } as React.CSSProperties}>
         <div className="page-hero-copy">
           <div className="eyebrow light"><span className="eyebrow-dot"></span> Notre approche</div>
           <h1>Écouter avant<br/><i>d’accompagner.</i></h1>

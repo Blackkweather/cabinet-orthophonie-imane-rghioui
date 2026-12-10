@@ -17,6 +17,8 @@ export type Condition = {
   signsNote?: string;
   how: string[];
   faq: Array<{ q: string; a: string }>;
+  /** Header photo: file name (without extension) in /assets/photo-<name>.webp and its focal point. */
+  photo: { name: string; pos: string };
   /** Share-image text and crop (see scripts/make-images.ts). */
   card: { lines: string[]; crop: { left: number; top: number; width: number; height: number }; side: "left" | "right" };
 };
@@ -24,6 +26,7 @@ export type Condition = {
 export const CONDITIONS: Condition[] = [
   {
     slug: "begaiement",
+    photo: { name: "begaiement", pos: "70% 30%" },
     name: "Bégaiement",
     title: "Bégaiement : orthophoniste à Tanger | Imane Rghioui",
     description: "Bégaiement ou bredouillement, de l’enfant à l’adulte : évaluation et rééducation de la fluidité au cabinet d’orthophonie d’Imane Rghioui, à Tanger.",
@@ -55,6 +58,7 @@ export const CONDITIONS: Condition[] = [
   },
   {
     slug: "retard-de-langage",
+    photo: { name: "retard", pos: "35% 55%" },
     name: "Retard de langage et de parole",
     title: "Retard de langage de l’enfant | Orthophoniste Tanger",
     description: "Votre enfant parle peu ou se fait mal comprendre ? Bilan et suivi du retard de langage et de parole à Tanger, avec guidance des parents.",
@@ -85,6 +89,7 @@ export const CONDITIONS: Condition[] = [
   },
   {
     slug: "dyslexie",
+    photo: { name: "dyslexie", pos: "40% 55%" },
     name: "Dyslexie et troubles des apprentissages",
     title: "Dyslexie et dysorthographie | Orthophoniste Tanger",
     description: "Difficultés de lecture et d’écriture, dyslexie, dysorthographie : bilan et rééducation du langage écrit à Tanger, au cabinet d’orthophonie d’Imane Rghioui.",
@@ -115,6 +120,7 @@ export const CONDITIONS: Condition[] = [
   },
   {
     slug: "aphasie",
+    photo: { name: "aphasie", pos: "65% 30%" },
     name: "Aphasie et rééducation neurologique",
     title: "Aphasie et rééducation neurologique | Orthophoniste Tanger",
     description: "Troubles du langage après un AVC ou une lésion cérébrale : évaluation et rééducation de l’aphasie à Tanger, avec soutien de la famille.",
@@ -145,6 +151,7 @@ export const CONDITIONS: Condition[] = [
   },
   {
     slug: "autisme",
+    photo: { name: "autisme", pos: "75% 40%" },
     name: "Autisme (TSA) et troubles du développement",
     title: "Autisme (TSA) et Trisomie 21 | Orthophoniste Tanger",
     description: "Accompagnement orthophonique des enfants avec autisme (TSA) ou Trisomie 21 à Tanger : communication, langage et soutien des parents, au cabinet d’Imane Rghioui.",

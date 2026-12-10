@@ -68,7 +68,7 @@ a{color:inherit;text-decoration:none}a.button,a.text-button{cursor:pointer}
 @media(min-width:801px){.header-cta{display:inline-block}}
 .mobile-menu a{text-align:left;font-size:12px}
 footer a,footer button{font-size:10px;color:var(--muted)}footer a:hover,footer button:hover{color:var(--coral)}
-.page-hero{position:relative;z-index:2;min-height:64vh;display:flex;align-items:flex-end;padding:170px 11vw 90px;color:#fff;background:linear-gradient(90deg,rgba(21,49,54,.84),rgba(21,49,54,.42) 60%,rgba(21,49,54,.16)),linear-gradient(0deg,rgba(21,49,54,.5),transparent 55%),var(--hero) center 40%/cover #cbd9d9}
+.page-hero{position:relative;z-index:2;min-height:64vh;display:flex;align-items:flex-end;padding:170px 11vw 90px;color:#fff;background:linear-gradient(90deg,rgba(21,49,54,.84),rgba(21,49,54,.42) 60%,rgba(21,49,54,.16)),linear-gradient(0deg,rgba(21,49,54,.5),transparent 55%),var(--hero) var(--hero-pos,center 40%)/cover #cbd9d9}
 .page-hero h1{font:normal clamp(3.4rem,7.4vw,7rem)/.9 Georgia,serif;letter-spacing:-.07em;margin:26px 0}.page-hero h1 i{font-style:italic;color:#a6e3d6}
 .page-hero-copy{max-width:640px}.page-hero-copy>p{font-size:16px;line-height:1.6;max-width:420px;color:rgba(255,255,255,.82);margin:0 0 28px}
 .steps{list-style:none;margin:90px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}

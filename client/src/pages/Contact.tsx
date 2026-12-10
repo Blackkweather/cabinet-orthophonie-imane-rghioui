@@ -9,7 +9,7 @@ const seo = PAGES[3];
 function ContactContent() {
   const book = useBooking();
   return <>
-    <section className="page-hero" style={{ "--hero": "url('/assets/hero-contact.webp')" } as React.CSSProperties}>
+    <section className="page-hero" style={{ "--hero": "url('/assets/photo-contact.webp')", "--hero-pos": "center 50%" } as React.CSSProperties}>
       <div className="page-hero-copy">
         <div className="eyebrow light"><span className="eyebrow-dot"></span> Rendez-vous</div>
         <h1>On commence<br/><i>quand vous êtes prêt.</i></h1>
