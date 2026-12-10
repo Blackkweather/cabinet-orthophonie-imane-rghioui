@@ -10,11 +10,11 @@ export const CABINET = {
   name: "Cabinet d’Orthophonie Imane Rghioui",
   timeZone: "Africa/Casablanca",
   /** International format without "+", e.g. "212600000000". Empty hides the WhatsApp button. */
-  whatsapp: "" as string,
+  whatsapp: "212666883530" as string,
   // Public contact details. Anything left empty is simply not shown anywhere (page, footer, search markup).
-  phone: "" as string,          // e.g. "+212 5 39 00 00 00"
-  email: "" as string,
-  streetAddress: "" as string,  // e.g. "12 rue X, Tanger 90000"
+  phone: "06 66 88 35 30" as string,          // e.g. "+212 5 39 00 00 00"
+  email: "orthophonie.nasr@gmail.com" as string,
+  streetAddress: "Quartier Nasr, rue 15, N°18, 2ème étage, Bureau N°8 (Dar Moulgna), Tanger" as string,  // e.g. "12 rue X, Tanger 90000"
   mapsUrl: "" as string,        // link to the Google Maps / OpenStreetMap listing
   /** Show the opening hours publicly once they are confirmed to be right (the booking system already enforces them). */
   showHours: false as boolean,
