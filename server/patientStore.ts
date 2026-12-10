@@ -9,6 +9,10 @@ export type PatientInput = {
   guardianName: string | null;
   phone: string | null;
   email: string | null;
+  address: string | null;
+  school: string | null;
+  referredBy: string | null;
+  diagnosis: string | null;
   objective: string | null;
   notes: string | null;
 };
@@ -31,7 +35,7 @@ export const patientStore = {
     else conditions.push(ne(patients.status, "archived"));
     if (opts.search?.trim()) {
       const t = likeTerm(opts.search.trim());
-      conditions.push(or(like(patients.firstName, t), like(patients.lastName, t), like(patients.guardianName, t), like(patients.objective, t))!);
+      conditions.push(or(like(patients.firstName, t), like(patients.lastName, t), like(patients.guardianName, t), like(patients.objective, t), like(patients.phone, t), like(patients.diagnosis, t))!);
     }
     return d.select().from(patients).where(and(...conditions)).orderBy(desc(patients.updatedAt)).limit(500);
   },
@@ -46,6 +50,12 @@ export const patientStore = {
   async update(id: number, input: Partial<PatientInput> & { status?: "active" | "pending" | "archived" }): Promise<Patient | null> {
     const d = await db();
     if (Object.keys(input).length) await d.update(patients).set(input).where(eq(patients.id, id));
+    const [row] = await d.select().from(patients).where(eq(patients.id, id)).limit(1);
+    return row ?? null;
+  },
+
+  async get(id: number): Promise<Patient | null> {
+    const d = await db();
     const [row] = await d.select().from(patients).where(eq(patients.id, id)).limit(1);
     return row ?? null;
   },

@@ -14,6 +14,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // The MySQL integration files share one database: run files one after another.
+    fileParallelism: false,
     include: ["server/**/*.test.ts", "server/**/*.spec.ts"],
   },
 });

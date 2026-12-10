@@ -1,36 +1,33 @@
 import Brand from "@/components/Brand";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import type { AppRouter } from "../../../server/routers";
-import type { inferRouterOutputs } from "@trpc/server";
-import { CABINET, OPENING_HOURS, addDays, formatLongDate, nowInCabinet, toMinutes, weekdayOf } from "@shared/booking";
-import { CalendarDays, Check, FileText, LayoutDashboard, LogIn, Plus, Search, Users, X, Phone, Trash2, Pencil, Archive, RotateCcw } from "lucide-react";
-import { useFocusTrap } from "@/hooks/useFocusTrap";
-import { useMemo, useRef, useState } from "react";
+import { addDays, formatLongDate, nowInCabinet, toMinutes, weekdayOf } from "@shared/booking";
+import { CalendarClock, CalendarDays, FileText, LayoutDashboard, LogIn, Settings as SettingsIcon, Users, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { BookingEditor, BookingsTab } from "./pro/Bookings";
+import { PatientFile, PatientsTab } from "./pro/Patients";
+import { SettingsTab } from "./pro/Settings";
+import { Heading, STATUS_LABEL, dayLabel, initials, monday, toneFor, type Booking, type PatientRow } from "./pro/shared";
 
-type Out = inferRouterOutputs<AppRouter>;
-type Booking = Out["admin"]["bookings"][number];
-type PatientRow = Out["admin"]["patients"]["list"][number];
-type Tab = "overview" | "patients" | "prescriptions" | "agenda";
+type Tab = "overview" | "agenda" | "bookings" | "patients" | "settings";
 
 const TABS = [
   { id: "overview", label: "Vue d’ensemble", icon: LayoutDashboard },
-  { id: "patients", label: "Patients", icon: Users },
-  { id: "prescriptions", label: "Prescriptions", icon: FileText },
   { id: "agenda", label: "Agenda", icon: CalendarDays },
+  { id: "bookings", label: "Rendez-vous", icon: CalendarClock },
+  { id: "patients", label: "Patients", icon: Users },
+  { id: "settings", label: "Réglages", icon: SettingsIcon },
 ] as const;
 
-const TONE: Record<string, string> = { bilan: "coral", suivi: "blue", parents: "sand" };
-const monday = (date: string) => addDays(date, -((weekdayOf(date) + 6) % 7));
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).map(n => n[0]).slice(0, 2).join("").toUpperCase();
-const age = (year: number | null) => (year ? `${new Date().getFullYear() - year} ans` : "—");
-const dayLabel = (date: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(date + "T00:00:00Z"));
+type EditorState = { booking: Booking | null; seed?: { date?: string; time?: string; patient?: PatientRow } } | null;
 
 export default function ProDashboard({ onBack }: { onBack: () => void }) {
   const { logout } = useAuth();
   const [tab, setTab] = useState<Tab>("overview");
-  const [patientModal, setPatientModal] = useState<PatientRow | "new" | null>(null);
-  const [detail, setDetail] = useState<Booking | null>(null);
+  const [editor, setEditor] = useState<EditorState>(null);
+  const [file, setFile] = useState<number | "new" | null>(null);
+
+  const openBooking = (b: Booking) => { setFile(null); setEditor({ booking: b }); };
 
   return (
     <div className="dashboard-shell">
@@ -54,33 +51,38 @@ export default function ProDashboard({ onBack }: { onBack: () => void }) {
           {TABS.map(t => <button key={t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(t.id)}>{t.label}</button>)}
         </nav>
         <div className="dashboard-content">
-          {tab === "overview" && <Overview go={setTab} onOpen={setDetail} />}
-          {tab === "patients" && <Patients onEdit={setPatientModal} />}
-          {tab === "prescriptions" && <Prescriptions />}
-          {tab === "agenda" && <Agenda onOpen={setDetail} />}
+          {tab === "overview" && <Overview go={setTab} onOpen={openBooking} />}
+          {tab === "agenda" && <Agenda onOpen={openBooking} onNew={seed => setEditor({ booking: null, seed })} />}
+          {tab === "bookings" && <BookingsTab onOpen={openBooking} onNew={() => setEditor({ booking: null })} />}
+          {tab === "patients" && <PatientsTab onOpen={setFile} onNew={() => setFile("new")} />}
+          {tab === "settings" && <SettingsTab />}
         </div>
       </div>
-      {patientModal && <PatientModal patient={patientModal === "new" ? null : patientModal} onClose={() => setPatientModal(null)} />}
-      {detail && <BookingDetail booking={detail} onClose={() => setDetail(null)} />}
+      {file !== null && (
+        <PatientFile
+          id={file === "new" ? null : file}
+          onClose={() => setFile(null)}
+          onBook={p => { setFile(null); setEditor({ booking: null, seed: { patient: p } }); }}
+          onOpenBooking={openBooking}
+        />
+      )}
+      {editor && <BookingEditor key={editor.booking?.id ?? "new"} booking={editor.booking} seed={editor.seed} onClose={() => setEditor(null)} />}
     </div>
   );
 }
 
-function Heading({ kicker, title, sub, action }: { kicker: string; title: React.ReactNode; sub: string; action?: React.ReactNode }) {
-  return <div className="dashboard-heading"><div><span className="section-kicker">{kicker}</span><h1>{title}</h1><p>{sub}</p></div>{action}</div>;
-}
-
 function Overview({ go, onOpen }: { go: (t: Tab) => void; onOpen: (b: Booking) => void }) {
   const today = nowInCabinet().date;
-  const week = trpc.admin.bookings.useQuery({ from: today, to: addDays(today, 13) });
+  const week = trpc.admin.bookings.list.useQuery({ from: today, to: addDays(today, 13), statuses: ["confirmed", "done", "no_show"] });
   const counts = trpc.admin.patients.counts.useQuery();
+  const services = trpc.admin.settings.get.useQuery().data?.settings.services.map(s => s.id) ?? [];
   const rows = week.data ?? [];
   const todays = rows.filter(b => b.date === today);
-  const next7 = rows.filter(b => b.date <= addDays(today, 6));
+  const next7 = rows.filter(b => b.date <= addDays(today, 6) && b.status === "confirmed");
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
   const max = Math.max(1, ...days.map(d => rows.filter(b => b.date === d).length));
   const nowMin = nowInCabinet().minutes;
-  const upcoming = rows.filter(b => b.date > today || (b.date === today && toMinutes(b.time) + b.durationMin > nowMin)).slice(0, 6);
+  const upcoming = rows.filter(b => b.status === "confirmed" && (b.date > today || (b.date === today && toMinutes(b.time) + b.durationMin > nowMin))).slice(0, 6);
 
   return <>
     <Heading kicker={formatLongDate(today)} title={<>Bonjour Imane <span>✦</span></>} sub="Voici ce qui se passe au cabinet." />
@@ -92,13 +94,13 @@ function Overview({ go, onOpen }: { go: (t: Tab) => void; onOpen: (b: Booking) =
     </div>
     <div className="dashboard-columns">
       <div className="panel">
-        <div className="panel-heading"><div><h3>Prochains rendez-vous</h3><p>Les 14 prochains jours</p></div><button className="link-button" onClick={() => go("agenda")}>Voir l’agenda</button></div>
+        <div className="panel-heading"><div><h3>Prochains rendez-vous</h3><p>Les 14 prochains jours</p></div><button className="link-button" onClick={() => go("bookings")}>Tout voir</button></div>
         {week.isError && <p className="bk-error" role="alert">Impossible de charger l’agenda.</p>}
         {!week.isLoading && upcoming.length === 0 && <p className="empty-note">Aucun rendez-vous à venir.</p>}
         <div className="appointment-list">
           {upcoming.map(b => (
-            <button className="appointment-row" key={b.ref} onClick={() => onOpen(b)}>
-              <span className={`time-pill ${TONE[b.serviceId]}`}>{b.time}</span>
+            <button className="appointment-row" key={b.id} onClick={() => onOpen(b)}>
+              <span className={`time-pill ${toneFor(b.serviceId, services)}`}>{b.time}</span>
               <span className="patient-avatar">{initials(b.patientName || b.fullName)}</span>
               <span className="appointment-name"><strong>{b.patientName || b.fullName}</strong><small>{b.label} · {dayLabel(b.date)}</small></span>
             </button>
@@ -116,70 +118,29 @@ function Overview({ go, onOpen }: { go: (t: Tab) => void; onOpen: (b: Booking) =
   </>;
 }
 
-function Patients({ onEdit }: { onEdit: (p: PatientRow | "new") => void }) {
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<"active" | "pending" | "archived" | "all">("all");
-  const utils = trpc.useUtils();
-  const q = trpc.admin.patients.list.useQuery({ search: search || undefined, status: status === "all" ? undefined : status });
-  const update = trpc.admin.patients.update.useMutation({ onSuccess: () => { utils.admin.patients.list.invalidate(); utils.admin.patients.counts.invalidate(); } });
-  const rows = q.data ?? [];
+const HOURS_START = 8 * 60, HOURS_END = 20 * 60, PX = 64 / 60;
 
-  return <>
-    <Heading kicker="Gestion du cabinet" title="Patients" sub="Retrouvez les dossiers et l’historique de chaque suivi." action={<button className="button button-coral" onClick={() => onEdit("new")}><Plus size={17} /> Nouveau patient</button>} />
-    <div className="filter-row">
-      <div className="search-box"><Search size={17} /><input aria-label="Rechercher un patient" placeholder="Rechercher un patient…" value={search} onChange={e => setSearch(e.target.value)} /></div>
-      <select className="filter-button" aria-label="Filtrer par statut" value={status} onChange={e => setStatus(e.target.value as typeof status)}>
-        <option value="all">Dossiers ouverts</option><option value="active">Actifs</option><option value="pending">En attente</option><option value="archived">Archivés</option>
-      </select>
-    </div>
-    <div className="panel table-panel">
-      <div className="table-header"><span>Patient</span><span>Objectif de suivi</span><span>Statut</span><span>Contact</span><span></span></div>
-      {q.isLoading && <p className="empty-note">Chargement…</p>}
-      {q.isError && <p className="bk-error" role="alert">Impossible de charger les patients.</p>}
-      {!q.isLoading && rows.length === 0 && <p className="empty-note">{search ? "Aucun résultat." : "Aucun patient pour l’instant. Créez le premier dossier."}</p>}
-      {rows.map(p => (
-        <div className="patient-row" key={p.id}>
-          <span className="patient-cell"><span className="patient-avatar">{initials(`${p.firstName} ${p.lastName}`)}</span><span><strong>{p.firstName} {p.lastName}</strong><small>{age(p.birthYear)}{p.guardianName ? ` · ${p.guardianName}` : ""}</small></span></span>
-          <span className="muted-cell">{p.objective || "—"}</span>
-          <span><span className={`status status-${p.status === "active" ? "active" : "pending"}`}>{{ active: "Actif", pending: "En attente", archived: "Archivé" }[p.status]}</span></span>
-          <span className="muted-cell">{p.phone || p.email || "—"}</span>
-          <span className="row-actions">
-            <button className="row-more" aria-label={`Modifier ${p.firstName} ${p.lastName}`} onClick={() => onEdit(p)}><Pencil size={15} /></button>
-            {p.status === "archived"
-              ? <button className="row-more" aria-label="Restaurer" disabled={update.isPending} onClick={() => update.mutate({ id: p.id, data: { status: "active" } })}><RotateCcw size={15} /></button>
-              : <button className="row-more" aria-label="Archiver" disabled={update.isPending} onClick={() => window.confirm(`Archiver le dossier de ${p.firstName} ${p.lastName} ?`) && update.mutate({ id: p.id, data: { status: "archived" } })}><Archive size={15} /></button>}
-          </span>
-        </div>
-      ))}
-    </div>
-  </>;
-}
-
-function Prescriptions() {
-  return <>
-    <Heading kicker="Suivi médical" title="Prescriptions" sub="Centralisez les recommandations et documents des patients." />
-    <div className="panel"><p className="empty-note"><strong>Bientôt disponible.</strong> Le dépôt de documents médicaux demande un stockage chiffré dédié : il sera ajouté avec une politique de conservation claire. En attendant, utilisez le champ « Notes » du dossier patient.</p></div>
-  </>;
-}
-
-const HOURS_START = 9 * 60, HOURS_END = 19 * 60, PX = 64 / 60;
-
-function Agenda({ onOpen }: { onOpen: (b: Booking) => void }) {
+function Agenda({ onOpen, onNew }: { onOpen: (b: Booking) => void; onNew: (seed: { date: string; time: string }) => void }) {
   const today = nowInCabinet().date;
   const [start, setStart] = useState(monday(today));
-  const days = Array.from({ length: 6 }, (_, i) => addDays(start, i));
-  const q = trpc.admin.bookings.useQuery({ from: days[0], to: days[5] });
-  const byDay = useMemo(() => new Map(days.map(d => [d, (q.data ?? []).filter(b => b.date === d)])), [q.data, start]);
+  const [withSunday, setWithSunday] = useState(false);
+  const count = withSunday ? 7 : 6;
+  const days = Array.from({ length: count }, (_, i) => addDays(start, i));
+  const q = trpc.admin.bookings.list.useQuery({ from: days[0], to: days[count - 1], statuses: ["confirmed", "done", "no_show"] });
+  const cfg = trpc.admin.settings.get.useQuery();
+  const ids = cfg.data?.settings.services.map(s => s.id) ?? [];
+  const byDay = useMemo(() => new Map(days.map(d => [d, (q.data ?? []).filter(b => b.date === d)])), [q.data, start, count]);
   const hours = Array.from({ length: (HOURS_END - HOURS_START) / 60 }, (_, i) => HOURS_START / 60 + i);
-  const range = `${dayLabel(days[0])} – ${dayLabel(days[5])}`;
+  const range = `${dayLabel(days[0])} – ${dayLabel(days[count - 1])}`;
 
   return <>
-    <Heading kicker="Organisation" title="Agenda" sub="Les réservations en ligne apparaissent ici dès qu’elles sont confirmées." />
+    <Heading kicker="Organisation" title="Agenda" sub="Cliquez sur un rendez-vous pour le gérer, ou sur une zone libre pour en créer un." />
     <div className="calendar-bar">
       <button aria-label="Semaine précédente" onClick={() => setStart(addDays(start, -7))}>‹</button>
       <strong>{range}</strong>
       <button aria-label="Semaine suivante" onClick={() => setStart(addDays(start, 7))}>›</button>
       <button className="calendar-view" onClick={() => setStart(monday(today))}>Aujourd’hui</button>
+      <label className="check cal-check"><input type="checkbox" checked={withSunday} onChange={e => setWithSunday(e.target.checked)} /> Dimanche</label>
     </div>
     {q.isError && <p className="bk-error" role="alert">Impossible de charger l’agenda.</p>}
     <div className="week-agenda" style={{ "--cols": days.length } as React.CSSProperties}>
@@ -187,17 +148,24 @@ function Agenda({ onOpen }: { onOpen: (b: Booking) => void }) {
       {days.map(d => <div key={d} className={`wk-head ${d === today ? "today" : ""}`}><span>{dayLabel(d).split(" ")[0]}</span><strong>{Number(d.slice(8))}</strong></div>)}
       <div className="wk-times">{hours.map(h => <span key={h} style={{ height: 64 }}>{String(h).padStart(2, "0")}:00</span>)}</div>
       {days.map(d => {
-        const open = OPENING_HOURS[weekdayOf(d)] ?? [];
+        const open = (cfg.data?.settings.hours[weekdayOf(d)] ?? []) as Array<[string, string]>;
         const closed: Array<[number, number]> = [];
         let cursor = HOURS_START;
-        for (const [o, c] of open) { if (toMinutes(o) > cursor) closed.push([cursor, toMinutes(o)]); cursor = Math.max(cursor, toMinutes(c)); }
+        for (const [o, c] of open) { if (toMinutes(o) > cursor) closed.push([cursor, Math.min(toMinutes(o), HOURS_END)]); cursor = Math.max(cursor, toMinutes(c)); }
         if (cursor < HOURS_END) closed.push([cursor, HOURS_END]);
+        const blocks = (cfg.data?.closures ?? []).filter(c => d >= c.startDate && d <= c.endDate).map(c => [c.startTime ? toMinutes(c.startTime) : HOURS_START, c.endTime ? toMinutes(c.endTime) : HOURS_END, c.reason] as const);
         return (
-          <div key={d} className="wk-col" style={{ height: hours.length * 64 }}>
-            {closed.map(([a, b]) => <div key={a} className="wk-closed" style={{ top: (a - HOURS_START) * PX, height: (b - a) * PX }} />)}
+          <div key={d} className="wk-col" style={{ height: hours.length * 64 }} onClick={e => {
+            if (e.target !== e.currentTarget && !(e.target as HTMLElement).classList.contains("wk-closed")) return;
+            const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+            const min = Math.floor((HOURS_START + y / PX) / 30) * 30;
+            onNew({ date: d, time: `${String(Math.floor(min / 60)).padStart(2, "0")}:${min % 60 ? "30" : "00"}` });
+          }}>
+            {closed.map(([a, b]) => b > a && <div key={a} className="wk-closed" style={{ top: (a - HOURS_START) * PX, height: (b - a) * PX }} />)}
+            {blocks.map(([a, b, why], i) => <div key={`c${i}`} className="wk-block" title={why ?? "Fermé"} style={{ top: (Math.max(a, HOURS_START) - HOURS_START) * PX, height: (Math.min(b, HOURS_END) - Math.max(a, HOURS_START)) * PX }}><span>{why || "Fermé"}</span></div>)}
             {(byDay.get(d) ?? []).map(b => (
-              <button key={b.ref} className={`wk-event ${TONE[b.serviceId]}`} style={{ top: (toMinutes(b.time) - HOURS_START) * PX, height: Math.max(26, b.durationMin * PX - 2) }} onClick={() => onOpen(b)}>
-                <strong>{b.time} · {b.patientName || b.fullName}</strong><span>{b.label}</span>
+              <button key={b.id} className={`wk-event ${toneFor(b.serviceId, ids)} st-${b.status}`} style={{ top: (toMinutes(b.time) - HOURS_START) * PX, height: Math.max(26, b.durationMin * PX - 2) }} onClick={() => onOpen(b)}>
+                <strong>{b.time} · {b.patientName || b.fullName}</strong><span>{b.label}{b.status !== "confirmed" ? ` · ${STATUS_LABEL[b.status]}` : ""}</span>
               </button>
             ))}
           </div>
@@ -206,81 +174,4 @@ function Agenda({ onOpen }: { onOpen: (b: Booking) => void }) {
     </div>
     {q.data && q.data.length === 0 && <p className="empty-note">Aucun rendez-vous cette semaine.</p>}
   </>;
-}
-
-function BookingDetail({ booking, onClose }: { booking: Booking; onClose: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  useFocusTrap(box);
-  const utils = trpc.useUtils();
-  const cancel = trpc.admin.cancelBooking.useMutation({ onSuccess: () => { utils.admin.bookings.invalidate(); onClose(); } });
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div ref={box} className="dashboard-modal" role="dialog" aria-modal="true" aria-label="Détail du rendez-vous" onClick={e => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Fermer"><X size={18} /></button>
-        <div className="eyebrow"><span className="eyebrow-dot"></span> {booking.label}</div>
-        <h3>{formatLongDate(booking.date)} · {booking.time}</h3>
-        <dl className="detail-list">
-          <div><dt>Contact</dt><dd>{booking.fullName}</dd></div>
-          {booking.patientName && <div><dt>Patient</dt><dd>{booking.patientName}</dd></div>}
-          <div><dt>Téléphone</dt><dd><a href={`tel:${booking.phone}`}><Phone size={13} /> {booking.phone}</a></dd></div>
-          {booking.email && <div><dt>Email</dt><dd><a href={`mailto:${booking.email}`}>{booking.email}</a></dd></div>}
-          {booking.note && <div><dt>Message</dt><dd>{booking.note}</dd></div>}
-          <div><dt>Durée</dt><dd>{booking.durationMin} min</dd></div>
-          <div><dt>Référence</dt><dd>{booking.ref}</dd></div>
-        </dl>
-        {cancel.error && <p className="bk-error" role="alert">{cancel.error.message}</p>}
-        <button className="button button-dark full danger" disabled={cancel.isPending} onClick={() => window.confirm("Annuler ce rendez-vous ? Le créneau sera libéré.") && cancel.mutate({ ref: booking.ref })}><Trash2 size={15} /> Annuler le rendez-vous</button>
-      </div>
-    </div>
-  );
-}
-
-function PatientModal({ patient, onClose }: { patient: PatientRow | null; onClose: () => void }) {
-  const box = useRef<HTMLFormElement>(null);
-  useFocusTrap(box);
-  const utils = trpc.useUtils();
-  const done = () => { utils.admin.patients.list.invalidate(); utils.admin.patients.counts.invalidate(); onClose(); };
-  const create = trpc.admin.patients.create.useMutation({ onSuccess: done });
-  const update = trpc.admin.patients.update.useMutation({ onSuccess: done });
-  const [f, setF] = useState({
-    firstName: patient?.firstName ?? "", lastName: patient?.lastName ?? "", birthYear: patient?.birthYear ? String(patient.birthYear) : "",
-    guardianName: patient?.guardianName ?? "", phone: patient?.phone ?? "", email: patient?.email ?? "", objective: patient?.objective ?? "",
-    notes: patient?.notes ?? "", status: patient?.status ?? "active",
-  });
-  const error = (create.error ?? update.error)?.message;
-  const pending = create.isPending || update.isPending;
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const data = {
-      firstName: f.firstName, lastName: f.lastName, birthYear: f.birthYear ? Number(f.birthYear) : null,
-      guardianName: f.guardianName, phone: f.phone, email: f.email, objective: f.objective, notes: f.notes,
-    };
-    if (patient) update.mutate({ id: patient.id, data: { ...data, status: f.status as "active" | "pending" | "archived" } });
-    else create.mutate(data);
-  };
-
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <form ref={box} className="dashboard-modal wide" onClick={e => e.stopPropagation()} onSubmit={submit} role="dialog" aria-modal="true" aria-label={patient ? "Modifier le dossier" : "Nouveau dossier"}>
-        <button type="button" className="modal-close" onClick={onClose} aria-label="Fermer"><X size={18} /></button>
-        <div className="eyebrow"><span className="eyebrow-dot"></span> {patient ? "Dossier patient" : "Nouveau dossier"}</div>
-        <h3>{patient ? `${patient.firstName} ${patient.lastName}` : "Ajouter un patient"}</h3>
-        <div className="form-grid">
-          <label>Prénom<input required value={f.firstName} onChange={set("firstName")} autoFocus /></label>
-          <label>Nom<input required value={f.lastName} onChange={set("lastName")} /></label>
-          <label>Année de naissance<input inputMode="numeric" pattern="[0-9]{4}" placeholder="2017" value={f.birthYear} onChange={set("birthYear")} /></label>
-          <label>Parent / tuteur<input value={f.guardianName} onChange={set("guardianName")} /></label>
-          <label>Téléphone<input type="tel" placeholder="06 00 00 00 00" value={f.phone} onChange={set("phone")} /></label>
-          <label>Email<input type="email" value={f.email} onChange={set("email")} /></label>
-          <label className="span2">Objectif de suivi<input value={f.objective} onChange={set("objective")} placeholder="Ex. Articulation, lecture…" /></label>
-          <label className="span2">Notes<textarea rows={3} maxLength={2000} value={f.notes} onChange={set("notes")} /></label>
-          {patient && <label className="span2">Statut<select value={f.status} onChange={set("status")}><option value="active">Actif</option><option value="pending">En attente</option><option value="archived">Archivé</option></select></label>}
-        </div>
-        {error && <p className="bk-error" role="alert">{error}</p>}
-        <button className="button button-dark full" type="submit" disabled={pending}>{pending ? "Enregistrement…" : <>{patient ? "Enregistrer" : "Créer le dossier"} <Check size={17} /></>}</button>
-      </form>
-    </div>
-  );
 }

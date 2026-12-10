@@ -1,5 +1,6 @@
 import SiteLayout from "@/components/SiteLayout";
-import { CABINET, openingHoursLines } from "@shared/booking";
+import { CABINET } from "@shared/booking";
+import { useSiteConfig } from "@/lib/siteConfig";
 import { PAGES, SITE } from "@shared/seo";
 import { Link } from "wouter";
 
@@ -15,21 +16,25 @@ function Shell({ seo, kicker, title, children }: { seo: typeof seoLegal; kicker:
   );
 }
 
-const ContactLine = () => (
+const ContactLine = () => {
+  const c = useSiteConfig().contact;
+  return (
   <>
-    {CABINET.streetAddress && <>{CABINET.streetAddress}<br /></>}
-    {CABINET.phone && <>Téléphone : {CABINET.phone}<br /></>}
-    {CABINET.email && <>Email : <a href={`mailto:${CABINET.email}`}>{CABINET.email}</a><br /></>}
-    {!CABINET.phone && !CABINET.email && <>Par la <Link href="/contact">page de contact</Link>.</>}
+    {c.streetAddress && <>{c.streetAddress}<br /></>}
+    {c.phone && <>Téléphone : {c.phone}<br /></>}
+    {c.email && <>Email : <a href={`mailto:${c.email}`}>{c.email}</a><br /></>}
+    {!c.phone && !c.email && <>Par la <Link href="/contact">page de contact</Link>.</>}
   </>
-);
+  );
+};
 
 export function MentionsLegales() {
+  const hoursLines = useSiteConfig().hoursLines;
   return (
     <Shell seo={seoLegal} kicker="Informations légales" title="Mentions légales">
       <h2>Éditeur du site</h2>
       <p>{SITE.name}<br />Praticienne : Imane Rghioui, orthophoniste<br />{SITE.city}, Maroc<br /><ContactLine /></p>
-      {CABINET.showHours && <><h2>Horaires</h2><p>{openingHoursLines().map(l => <span key={l}>{l}<br /></span>)}</p></>}
+      {hoursLines.length > 0 && <><h2>Horaires</h2><p>{hoursLines.map(l => <span key={l}>{l}<br /></span>)}</p></>}
       <h2>Nature des informations</h2>
       <p>Les informations de ce site présentent le cabinet et son fonctionnement. Elles sont données à titre indicatif et ne remplacent ni une consultation, ni un avis médical. En cas d’urgence, contactez les services de santé.</p>
       <h2>Propriété intellectuelle</h2>

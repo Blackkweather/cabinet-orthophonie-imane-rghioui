@@ -47,11 +47,35 @@ export const SERVICES = [
   { id: "parents", label: "Entretien avec les parents", detail: "Un premier échange pour comprendre le besoin", durationMin: 30 },
 ] as const;
 
-export type ServiceId = (typeof SERVICES)[number]["id"];
-export const SERVICE_IDS = SERVICES.map(s => s.id) as [ServiceId, ...ServiceId[]];
+export type ServiceDef = { id: string; label: string; detail: string; durationMin: number; active: boolean };
+export type Hours = Record<number, Array<[string, string]>>;
+/** A period when the cabinet cannot be booked. Both times null = whole day(s). */
+export type ClosureDef = { id?: number; startDate: string; endDate: string; startTime: string | null; endTime: string | null; reason?: string | null };
 
-export function getService(id: string) {
-  return SERVICES.find(s => s.id === id);
+/** Everything the slot calculation depends on. Stored in the database and editable from the dashboard. */
+export type ScheduleConfig = {
+  hours: Hours;
+  services: ServiceDef[];
+  minLeadMinutes: number;
+  horizonDays: number;
+  maxUpcomingPerPhone: number;
+  closures: ClosureDef[];
+};
+
+export const DEFAULT_SCHEDULE: ScheduleConfig = {
+  hours: OPENING_HOURS,
+  services: SERVICES.map(s => ({ ...s, active: true })),
+  minLeadMinutes: CABINET.minLeadMinutes,
+  horizonDays: CABINET.horizonDays,
+  maxUpcomingPerPhone: CABINET.maxUpcomingPerPhone,
+  closures: [],
+};
+
+export type ServiceId = (typeof SERVICES)[number]["id"];
+
+
+export function getService(id: string, services: readonly ServiceDef[] = DEFAULT_SCHEDULE.services) {
+  return services.find(s => s.id === id);
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -107,6 +131,15 @@ export function cellsFor(time: string, durationMin: number): string[] {
 
 export const cellKey = (date: string, time: string) => `${date}T${time}`;
 
+/** True when [startMin, endMin) on `date` touches a closure. */
+export function isClosed(date: string, startMin: number, endMin: number, closures: readonly ClosureDef[]): boolean {
+  return closures.some(c => {
+    if (date < c.startDate || date > c.endDate) return false;
+    if (!c.startTime || !c.endTime) return true;
+    return startMin < toMinutes(c.endTime) && endMin > toMinutes(c.startTime);
+  });
+}
+
 /**
  * Bookable start times for one day.
  * `taken` holds cell keys ("2026-06-18T10:30") already reserved.
@@ -116,21 +149,23 @@ export function slotsForDay(
   serviceId: string,
   taken: ReadonlySet<string>,
   now: Date = new Date(),
+  cfg: ScheduleConfig = DEFAULT_SCHEDULE,
 ): string[] {
-  const service = getService(serviceId);
-  if (!service || !isDateStr(date)) return [];
+  const service = getService(serviceId, cfg.services);
+  if (!service || !service.active || !isDateStr(date)) return [];
 
   const today = nowInCabinet(now);
-  const lastDay = addDays(today.date, CABINET.horizonDays);
+  const lastDay = addDays(today.date, cfg.horizonDays);
   if (date < today.date || date > lastDay) return [];
 
-  const earliest = date === today.date ? today.minutes + CABINET.minLeadMinutes : -1;
+  const earliest = date === today.date ? today.minutes + cfg.minLeadMinutes : -1;
   const slots: string[] = [];
 
-  for (const [open, close] of OPENING_HOURS[weekdayOf(date)] ?? []) {
+  for (const [open, close] of cfg.hours[weekdayOf(date)] ?? []) {
     const closeMin = toMinutes(close);
     for (let t = toMinutes(open); t + service.durationMin <= closeMin; t += CABINET.cellMinutes) {
       if (t < earliest) continue;
+      if (isClosed(date, t, t + service.durationMin, cfg.closures)) continue;
       const free = cellsFor(fromMinutes(t), service.durationMin).every(c => !taken.has(cellKey(date, c)));
       if (free) slots.push(fromMinutes(t));
     }
@@ -181,9 +216,9 @@ export function buildIcs(b: { ref: string; date: string; time: string; durationM
 
 const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 /** Human-readable opening hours, Monday first, e.g. "Lundi : 09:00–13:00 · 15:00–19:00". */
-export function openingHoursLines(): string[] {
+export function openingHoursLines(hours: Hours = OPENING_HOURS): string[] {
   return [1, 2, 3, 4, 5, 6, 0].map(d => {
-    const w = OPENING_HOURS[d] ?? [];
+    const w = hours[d] ?? [];
     return `${DAY_NAMES[d]} : ${w.length ? w.map(([a, b]) => `${a}–${b}`).join(" · ") : "fermé"}`;
   });
 }

@@ -2,12 +2,11 @@ import { trpc } from "@/lib/trpc";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarPlus, Check, ChevronLeft, MessageCircle, X } from "lucide-react";
-import {
-  CABINET, SERVICES, buildIcs, formatLongDate, getService, normalizePhone, type ServiceId,
-} from "@shared/booking";
+import { buildIcs, formatLongDate, getService, normalizePhone } from "@shared/booking";
+import { useSiteConfig } from "@/lib/siteConfig";
 
 type Step = "service" | "slot" | "details" | "done";
-type Confirmed = { ref: string; serviceId: ServiceId; date: string; time: string; durationMin: number; label: string };
+type Confirmed = { ref: string; serviceId: string; date: string; time: string; durationMin: number; label: string };
 
 const dayParts = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
@@ -18,7 +17,8 @@ const dayParts = (date: string) => {
 
 export default function BookingModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<Step>("service");
-  const [serviceId, setServiceId] = useState<ServiceId>("bilan");
+  const site = useSiteConfig();
+  const [serviceId, setServiceId] = useState<string>("");
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
   const [form, setForm] = useState({ fullName: "", phone: "", patientName: "", email: "", note: "", website: "" });
@@ -53,9 +53,9 @@ export default function BookingModal({ onClose }: { onClose: () => void }) {
   }, [step, date, openDays]);
 
   const times = days.find(d => d.date === date)?.times ?? [];
-  const service = getService(serviceId)!;
+  const service = getService(serviceId, site.services) ?? site.services[0];
 
-  const pickService = (id: ServiceId) => {
+  const pickService = (id: string) => {
     setServiceId(id);
     setDate(null);
     setTime(null);
@@ -104,8 +104,8 @@ export default function BookingModal({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const waHref = confirmed && CABINET.whatsapp
-    ? `https://wa.me/${CABINET.whatsapp}?text=${encodeURIComponent(
+  const waHref = confirmed && site.whatsapp
+    ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
         `Bonjour, je confirme mon rendez-vous (${confirmed.label}) le ${formatLongDate(confirmed.date)} à ${confirmed.time}. Réf. ${confirmed.ref}`,
       )}`
     : null;
@@ -132,7 +132,7 @@ export default function BookingModal({ onClose }: { onClose: () => void }) {
           <h3 id="bk-title">Quel rendez-vous ?</h3>
           <p className="bk-lead">Choisissez le type de consultation. Vous pourrez toujours en parler avec le cabinet ensuite.</p>
           <div className="bk-list">
-            {SERVICES.map(s => (
+            {site.services.map(s => (
               <button key={s.id} className="bk-option" onClick={() => pickService(s.id)}>
                 <span><strong>{s.label}</strong><small>{s.detail}</small></span>
                 <em>{s.durationMin} min</em>

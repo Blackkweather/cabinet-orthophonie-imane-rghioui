@@ -2,9 +2,10 @@ import { TRPCError } from "@trpc/server";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import {
-  CABINET, REF_ALPHABET, SERVICE_IDS, addDays, formatLongDate, formatRef, getService,
-  isDateStr, isTimeStr, normalizePhone, nowInCabinet, slotsForDay,
+  REF_ALPHABET, addDays, formatLongDate, formatRef, getService,
+  isDateStr, isTimeStr, normalizePhone, nowInCabinet, openingHoursLines, slotsForDay,
 } from "../shared/booking";
+import { getSchedule, getSettings } from "./settingsStore";
 import { getBookingStore, SlotTakenError } from "./bookingStore";
 import { ENV } from "./_core/env";
 import { notifyOwner } from "./_core/notification";
@@ -20,27 +21,36 @@ const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform(v => (v ? v : null));
 
 export const bookingRouter = router({
-  config: publicProcedure.query(() => ({
-    whatsapp: CABINET.whatsapp,
-    horizonDays: CABINET.horizonDays,
-  })),
+  /** Public site configuration: contact details, bookable services and opening hours. */
+  config: publicProcedure.query(async () => {
+    const s = await getSettings();
+    return {
+      contact: s.contact,
+      whatsapp: s.contact.whatsapp,
+      horizonDays: s.horizonDays,
+      services: s.services.filter(x => x.active),
+      hoursLines: s.contact.showHours ? openingHoursLines(s.hours) : [],
+    };
+  }),
 
   /** Bookable start times for each day of the window. */
   slots: publicProcedure
     .input(z.object({
-      serviceId: z.enum(SERVICE_IDS),
-      days: z.number().int().min(1).max(CABINET.horizonDays + 1).default(CABINET.horizonDays),
+      serviceId: z.string().max(32),
+      days: z.number().int().min(1).max(181).optional(),
     }))
     .query(async ({ input }) => {
+      const cfg = await getSchedule();
       const today = nowInCabinet().date;
-      const dates = Array.from({ length: input.days }, (_, i) => addDays(today, i));
+      const n = Math.min(input.days ?? cfg.horizonDays, cfg.horizonDays + 1);
+      const dates = Array.from({ length: n }, (_, i) => addDays(today, i));
       const taken = await (await getBookingStore()).takenCells(dates);
-      return dates.map(date => ({ date, times: slotsForDay(date, input.serviceId, taken) }));
+      return dates.map(date => ({ date, times: slotsForDay(date, input.serviceId, taken, new Date(), cfg) }));
     }),
 
   create: publicProcedure
     .input(z.object({
-      serviceId: z.enum(SERVICE_IDS),
+      serviceId: z.string().max(32),
       date: z.string().refine(isDateStr, "Date invalide"),
       time: z.string().refine(isTimeStr, "Heure invalide"),
       fullName: z.string().trim().min(2, "Indiquez votre nom").max(120),
@@ -64,10 +74,12 @@ export const bookingRouter = router({
       const phone = normalizePhone(input.phone);
       if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "Numéro de téléphone invalide" });
 
-      const service = getService(input.serviceId)!;
+      const cfg = await getSchedule();
+      const service = getService(input.serviceId, cfg.services);
+      if (!service || !service.active) throw new TRPCError({ code: "BAD_REQUEST", message: "Ce type de rendez-vous n’est pas disponible." });
       const store = await getBookingStore();
 
-      if ((await store.countUpcomingByPhone(phone, nowInCabinet().date)) >= CABINET.maxUpcomingPerPhone) {
+      if ((await store.countUpcomingByPhone(phone, nowInCabinet().date)) >= cfg.maxUpcomingPerPhone) {
         throw new TRPCError({
           code: "TOO_MANY_REQUESTS",
           message: "Ce numéro a déjà des rendez-vous à venir. Contactez le cabinet pour en ajouter.",
@@ -76,7 +88,7 @@ export const bookingRouter = router({
 
       // Re-check availability server-side: never trust the client's slot list.
       const taken = await store.takenCells([input.date]);
-      if (!slotsForDay(input.date, input.serviceId, taken).includes(input.time)) {
+      if (!slotsForDay(input.date, input.serviceId, taken, new Date(), cfg).includes(input.time)) {
         throw new TRPCError({ code: "CONFLICT", message: "Ce créneau n’est plus disponible." });
       }
 

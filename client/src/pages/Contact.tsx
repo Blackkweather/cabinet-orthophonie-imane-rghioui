@@ -1,5 +1,5 @@
 import SiteLayout, { useBooking } from "@/components/SiteLayout";
-import { CABINET, SERVICES, openingHoursLines } from "@shared/booking";
+import { useSiteConfig } from "@/lib/siteConfig";
 import { Link } from "wouter";
 import { PAGES } from "@shared/seo";
 import { MessageCircle, Phone } from "lucide-react";
@@ -8,6 +8,7 @@ const seo = PAGES[3];
 
 function ContactContent() {
   const book = useBooking();
+  const site = useSiteConfig();
   return <>
     <section className="page-hero" style={{ "--hero": "url('/assets/photo-contact.webp')", "--hero-pos": "center 50%" } as React.CSSProperties}>
       <div className="page-hero-copy">
@@ -24,20 +25,20 @@ function ContactContent() {
         <div className="story-text">
           <p>Choisissez le type de rendez-vous, un jour et une heure : la réservation est confirmée immédiatement, et vous pouvez l’annuler à tout moment avec votre référence.</p>
           <ul className="service-list">
-            {SERVICES.map(s => <li key={s.id}><strong>{s.label}</strong><span>{s.detail} · {s.durationMin} min</span></li>)}
+            {site.services.map(s => <li key={s.id}><strong>{s.label}</strong><span>{s.detail} · {s.durationMin} min</span></li>)}
           </ul>
           <div className="contact-actions">
             <button className="button button-dark" onClick={book}>Prendre rendez-vous</button>
-            {CABINET.phone && <a className="button button-outline" href={`tel:${CABINET.phone.replace(/\s/g, "")}`}><Phone size={16}/> Appeler</a>}
-            {CABINET.whatsapp && <a className="button button-coral" href={`https://wa.me/${CABINET.whatsapp}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> WhatsApp</a>}
+            {site.contact.phone && <a className="button button-outline" href={`tel:${site.contact.phone.replace(/\s/g, "")}`}><Phone size={16}/> Appeler</a>}
+            {site.contact.whatsapp && <a className="button button-coral" href={`https://wa.me/${site.contact.whatsapp}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> WhatsApp</a>}
           </div>
           <p className="cancel-hint">Un empêchement ? <Link href="/annuler">Annuler un rendez-vous</Link>.</p>
-          {(CABINET.phone || CABINET.email || CABINET.streetAddress || CABINET.showHours) && (
+          {(site.contact.phone || site.contact.email || site.contact.streetAddress || site.hoursLines.length > 0) && (
             <div className="contact-details">
-              {CABINET.streetAddress && <p><strong>Adresse</strong><br />{CABINET.mapsUrl ? <a href={CABINET.mapsUrl} target="_blank" rel="noopener noreferrer">{CABINET.streetAddress}</a> : CABINET.streetAddress}</p>}
-              {CABINET.phone && <p><strong>Téléphone</strong><br /><a href={`tel:${CABINET.phone.replace(/\s/g, "")}`}>{CABINET.phone}</a></p>}
-              {CABINET.email && <p><strong>Email</strong><br /><a href={`mailto:${CABINET.email}`}>{CABINET.email}</a></p>}
-              {CABINET.showHours && <p><strong>Horaires</strong><br />{openingHoursLines().map(l => <span key={l}>{l}<br /></span>)}</p>}
+              {site.contact.streetAddress && <p><strong>Adresse</strong><br />{site.contact.mapsUrl ? <a href={site.contact.mapsUrl} target="_blank" rel="noopener noreferrer">{site.contact.streetAddress}</a> : site.contact.streetAddress}</p>}
+              {site.contact.phone && <p><strong>Téléphone</strong><br /><a href={`tel:${site.contact.phone.replace(/\s/g, "")}`}>{site.contact.phone}</a></p>}
+              {site.contact.email && <p><strong>Email</strong><br /><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>}
+              {site.hoursLines.length > 0 && <p><strong>Horaires</strong><br />{site.hoursLines.map(l => <span key={l}>{l}<br /></span>)}</p>}
             </div>
           )}
         </div>

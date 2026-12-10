@@ -99,11 +99,12 @@ describe.skipIf(!url)("MySQL integration", () => {
     const b = booking({ time: "12:00", date: weekday(9), fullName: "Admin Visible", phone: "0699999999" });
     await store.create(b);
     const range = { from: b.date, to: b.date };
-    const rows = await appRouter.createCaller(ctx(admin, "198.51.100.1")).admin.bookings(range);
+    const rows = await appRouter.createCaller(ctx(admin, "198.51.100.1")).admin.bookings.list(range);
     expect(rows.find(r => r.ref === b.ref)).toMatchObject({ fullName: "Admin Visible", phone: "0699999999", label: "Séance de suivi" });
-    await expect(appRouter.createCaller(ctx(null, "198.51.100.2")).admin.bookings(range)).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await appRouter.createCaller(ctx(admin, "198.51.100.1")).admin.cancelBooking({ ref: b.ref });
-    expect((await appRouter.createCaller(ctx(admin, "198.51.100.1")).admin.bookings(range)).some(r => r.ref === b.ref)).toBe(false);
+    await expect(appRouter.createCaller(ctx(null, "198.51.100.2")).admin.bookings.list(range)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    const adminCall = appRouter.createCaller(ctx(admin, "198.51.100.1"));
+    await adminCall.admin.bookings.setStatus({ id: rows.find(r => r.ref === b.ref)!.id, status: "cancelled" });
+    expect((await adminCall.admin.bookings.list({ ...range, statuses: ["confirmed"] })).some(r => r.ref === b.ref)).toBe(false);
   });
 
   it("patients: create, search (wildcards are literal), edit without wiping other fields, archive hides", async () => {
@@ -125,6 +126,6 @@ describe.skipIf(!url)("MySQL integration", () => {
     const anon = appRouter.createCaller(ctx(null, "198.51.100.4"));
     await expect(anon.admin.patients.list()).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(anon.admin.patients.create({ firstName: "A", lastName: "B" } as never)).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anon.admin.cancelBooking({ ref: "IR-AAAAAA" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(anon.admin.bookings.delete({ id: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
