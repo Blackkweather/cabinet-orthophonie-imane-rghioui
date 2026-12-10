@@ -138,3 +138,12 @@ footer>div{flex-wrap:wrap}
 .contact-details{margin-top:26px!important}
 .contact-details a{word-break:break-word}
 @media(max-width:480px){.contact-actions .button{flex:1 1 100%}}
+
+/* ── Mobile hero: flow instead of absolute positioning ───────── */
+@media(max-width:800px){
+  .hero-note,.scroll-cue{display:none}
+  .hero-section{height:auto;min-height:100svh;display:flex;align-items:flex-end}
+  .hero-copy{position:relative;left:auto;right:auto;top:auto;max-width:none;padding:150px 8vw 64px}
+  .hero-copy p{max-width:none}
+  .hero-actions{flex-wrap:wrap;gap:14px 22px}
+}
