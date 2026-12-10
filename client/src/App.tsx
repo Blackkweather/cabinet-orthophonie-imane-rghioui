@@ -17,6 +17,9 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/dashboard"} component={Home} />
+      <Route path={"/auth"} component={Home} />
+      <Route path={"/praticien/cabinet-dorthophonie-imane-rghioui-tanger"} component={Home} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
