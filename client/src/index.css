@@ -128,3 +128,13 @@ main:focus{outline:none}
 .mini-info a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 footer>div{flex-wrap:wrap}
 @media(max-width:800px){.cond-grid{grid-template-columns:1fr;gap:44px;margin-top:60px}}
+
+/* ── Contact: aligned action row ─────────────────────────────── */
+.contact-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 0}
+.contact-actions .button{margin:0;flex:0 0 auto}
+.button-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}.button-outline:hover{background:var(--navy);color:#fff}
+.story-text a.button{text-decoration:none}
+.cancel-hint{margin:22px 0 0!important}
+.contact-details{margin-top:26px!important}
+.contact-details a{word-break:break-word}
+@media(max-width:480px){.contact-actions .button{flex:1 1 100%}}

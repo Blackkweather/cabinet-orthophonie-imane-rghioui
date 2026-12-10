@@ -2,7 +2,7 @@ import SiteLayout, { useBooking } from "@/components/SiteLayout";
 import { CABINET, SERVICES, openingHoursLines } from "@shared/booking";
 import { Link } from "wouter";
 import { PAGES } from "@shared/seo";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 
 const seo = PAGES[3];
 
@@ -26,7 +26,11 @@ function ContactContent() {
           <ul className="service-list">
             {SERVICES.map(s => <li key={s.id}><strong>{s.label}</strong><span>{s.detail} · {s.durationMin} min</span></li>)}
           </ul>
-          <button className="button button-dark" onClick={book}>Prendre rendez-vous</button>
+          <div className="contact-actions">
+            <button className="button button-dark" onClick={book}>Prendre rendez-vous</button>
+            {CABINET.phone && <a className="button button-outline" href={`tel:${CABINET.phone.replace(/\s/g, "")}`}><Phone size={16}/> Appeler</a>}
+            {CABINET.whatsapp && <a className="button button-coral" href={`https://wa.me/${CABINET.whatsapp}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={16}/> WhatsApp</a>}
+          </div>
           <p className="cancel-hint">Un empêchement ? <Link href="/annuler">Annuler un rendez-vous</Link>.</p>
           {(CABINET.phone || CABINET.email || CABINET.streetAddress || CABINET.showHours) && (
             <div className="contact-details">
@@ -36,7 +40,6 @@ function ContactContent() {
               {CABINET.showHours && <p><strong>Horaires</strong><br />{openingHoursLines().map(l => <span key={l}>{l}<br /></span>)}</p>}
             </div>
           )}
-          {CABINET.whatsapp && <a className="button button-coral contact-wa" href={`https://wa.me/${CABINET.whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Écrire sur WhatsApp</a>}
         </div>
       </div>
     </section>
