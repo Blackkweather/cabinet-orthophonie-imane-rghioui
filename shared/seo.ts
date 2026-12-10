@@ -1,4 +1,5 @@
 import { CABINET, OPENING_HOURS } from "./booking";
+import { CONDITIONS } from "./conditions";
 
 /** One source of truth for every public page's search and social metadata. */
 
@@ -79,6 +80,18 @@ export const PAGES: PageSeo[] = [
 ];
 
 /** Pages that exist but must stay out of search results. */
+// One indexable page per condition, generated from shared/conditions.ts.
+for (const c of CONDITIONS) {
+  PAGES.push({
+    path: `/troubles/${c.slug}`,
+    title: c.title,
+    description: c.description,
+    image: `/og/${c.slug}.jpg`,
+    imageAlt: `${c.name} : ${SITE.name}`,
+    crumb: c.name,
+  });
+}
+
 export const PRIVATE_PAGES: PageSeo[] = ["/auth", "/dashboard"].map(path => ({
   path,
   title: "Espace professionnel | Cabinet Imane Rghioui",

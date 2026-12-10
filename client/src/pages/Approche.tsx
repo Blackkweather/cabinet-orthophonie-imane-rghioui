@@ -6,9 +6,9 @@ import { ContactBand } from "./Home";
 const seo = PAGES[1];
 
 const STEPS = [
-  { n: "01", title: "Un bilan pour comprendre", text: "Un premier temps d’évaluation, au rythme de la personne, pour comprendre comment elle communique, ce qui fonctionne déjà et ce qui demande du soutien." },
-  { n: "02", title: "Des objectifs que l’on partage", text: "Les objectifs sont posés avec vous, en termes concrets et mesurables. Chacun sait où l’on va et pourquoi." },
-  { n: "03", title: "Des séances, et des outils pour la maison", text: "Les séances s’appuient sur le jeu, la parole et des supports adaptés. Des exercices courts et simples prolongent le travail au quotidien." },
+  { n: "01", title: "Un diagnostic précis et complet", text: "Des batteries d’évaluation modernes pour déterminer l’origine du trouble, qu’il s’agisse de fluidité (bégaiement, bredouillement) ou de langage oral et écrit." },
+  { n: "02", title: "Un plan de rééducation individualisé", text: "Chaque cas est unique. Le programme est adapté à chaque enfant ou adulte, en tenant compte des aspects psychologiques et sociaux, pas seulement de la parole." },
+  { n: "03", title: "Un accompagnement de la famille", text: "Le cabinet ne suit pas seulement le patient : il guide aussi les parents et leur donne les outils pour soutenir le développement de leur enfant à la maison." },
 ];
 
 export default function Approche() {
@@ -26,17 +26,17 @@ export default function Approche() {
         <div className="story-grid">
           <div><h2>Un suivi<br/><i>sur mesure.</i></h2></div>
           <div className="story-text">
-            <p>Le cabinet accompagne les enfants, les adolescents et les adultes, ainsi que leurs proches, autour du langage, de la parole et de la communication.</p>
-            <p>Il n’y a pas de parcours type : le suivi se construit avec chaque personne, avec des objectifs concrets et des outils simples à réutiliser au quotidien.</p>
+            <p>Le cabinet accompagne les troubles de la voix, de la parole, du langage et de la communication, chez l’enfant comme chez l’adulte, selon les protocoles scientifiques et les normes internationales.</p>
+            <p>Il n’y a pas de parcours type : le suivi se construit avec chaque personne et son entourage.</p>
           </div>
         </div>
         <ol className="steps">
           {STEPS.map(s => <li key={s.n}><span>{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
         </ol>
         <div className="principles">
-          <div><HeartHandshake size={22}/><strong>Relation</strong><span>Créer un espace de confiance.</span></div>
-          <div><Sparkles size={22}/><strong>Clarté</strong><span>Des étapes visibles et partagées.</span></div>
-          <div><Activity size={22}/><strong>Élan</strong><span>Valoriser chaque progrès.</span></div>
+          <div><HeartHandshake size={22}/><strong>Confiance</strong><span>Parler librement, sans jugement.</span></div>
+          <div><Sparkles size={22}/><strong>Rigueur</strong><span>Des évaluations et méthodes reconnues.</span></div>
+          <div><Activity size={22}/><strong>Progrès</strong><span>Valoriser chaque avancée.</span></div>
         </div>
       </section>
       <ContactBand />

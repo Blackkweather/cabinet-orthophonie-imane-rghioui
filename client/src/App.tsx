@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Annuler from "./pages/Annuler";
 import { Confidentialite, MentionsLegales } from "./pages/Legal";
 import Approche from "./pages/Approche";
+import Condition from "./pages/Condition";
 import Cabinet from "./pages/Cabinet";
 import Contact from "./pages/Contact";
 import Home from "./pages/Home";
@@ -25,6 +26,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/approche"} component={Approche} />
       <Route path={"/cabinet"} component={Cabinet} />
+      <Route path={"/troubles/:slug"}>{params => <Condition slug={params.slug} />}</Route>
       <Route path={"/contact"} component={Contact} />
       <Route path={"/mentions-legales"} component={MentionsLegales} />
       <Route path={"/confidentialite"} component={Confidentialite} />

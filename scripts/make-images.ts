@@ -20,19 +20,22 @@ type Card = {
   accent: number;
 };
 
+import { CONDITIONS } from "../shared/conditions";
+
 const CARDS: Card[] = [
   { file: "home", crop: { left: 980, top: 300, width: 1700, height: 893 }, side: "left", lines: ["Redonner", "du sens", "à chaque mot."], accent: 1 },
   { file: "approche", crop: { left: 640, top: 420, width: 1500, height: 788 }, side: "left", lines: ["Écouter avant", "d’accompagner."], accent: 1 },
   { file: "cabinet", crop: { left: 0, top: 180, width: 1700, height: 893 }, side: "right", lines: ["Un lieu calme", "pour avancer."], accent: 1 },
   { file: "contact", crop: { left: 1250, top: 420, width: 1300, height: 683 }, side: "left", lines: ["On commence", "quand vous", "êtes prêt."], accent: 1 },
+  ...CONDITIONS.map(c => ({ file: c.slug, crop: c.card.crop, side: c.card.side, lines: c.card.lines, accent: c.card.lines.length - 1 })),
 ];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 const brandMark = (x: number, y: number) => `
-  <rect x="${x}" y="${y + 18}" width="7" height="18" rx="3.5" fill="#E7896D"/>
+  <rect x="${x}" y="${y + 18}" width="7" height="18" rx="3.5" fill="#1f7a8c"/>
   <rect x="${x + 11}" y="${y}" width="7" height="36" rx="3.5" fill="#A9C9D0"/>
-  <rect x="${x + 22}" y="${y + 8}" width="7" height="28" rx="3.5" fill="#EAD8B8"/>`;
+  <rect x="${x + 22}" y="${y + 8}" width="7" height="28" rx="3.5" fill="#9fe0d3"/>`;
 
 function overlay(c: Card) {
   const left = c.side === "left";
@@ -50,7 +53,7 @@ function overlay(c: Card) {
   const headline = c.lines
     .map((line, i) => {
       const italic = i === c.accent;
-      return `<text x="${x}" y="${top + fontSize * 0.8 + i * lineH}" text-anchor="${anchor}" font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" letter-spacing="-4" ${italic ? 'font-style="italic" fill="#F1C9A6"' : 'fill="#FFFFFF"'}>${esc(line)}</text>`;
+      return `<text x="${x}" y="${top + fontSize * 0.8 + i * lineH}" text-anchor="${anchor}" font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" letter-spacing="-4" ${italic ? 'font-style="italic" fill="#a6e3d6"' : 'fill="#FFFFFF"'}>${esc(line)}</text>`;
     })
     .join("");
   const ruleX = left ? pad : W - pad - 64;
@@ -60,10 +63,10 @@ function overlay(c: Card) {
     ${brandMark(left ? pad : W - pad - 150, 56)}
     <text x="${left ? pad + 44 : W - pad - 150 + 44}" y="86" font-family="Georgia, serif" font-size="34" fill="#fff" letter-spacing="-1">imane</text>
     <text x="${left ? pad + 44 : W - pad - 150 + 44}" y="106" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#fff" fill-opacity=".75" letter-spacing="3.2">ORTHOPHONIE</text>
-    <circle cx="${left ? pad + 4 : W - pad - 4}" cy="${top - 28}" r="4.5" fill="#E7896D"/>
+    <circle cx="${left ? pad + 4 : W - pad - 4}" cy="${top - 28}" r="4.5" fill="#1f7a8c"/>
     <text x="${left ? pad + 20 : W - pad - 20}" y="${top - 22}" text-anchor="${anchor}" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#fff" fill-opacity=".82" letter-spacing="3.4">CABINET D’ORTHOPHONIE · TANGER</text>
     ${headline}
-    <rect x="${ruleX}" y="${H - 88}" width="64" height="3" rx="1.5" fill="#E7896D"/>
+    <rect x="${ruleX}" y="${H - 88}" width="64" height="3" rx="1.5" fill="#1f7a8c"/>
     <text x="${x}" y="${H - 46}" text-anchor="${anchor}" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#fff" fill-opacity=".88" letter-spacing="1.2">Imane Rghioui · Orthophoniste</text>
   </svg>`);
 }
@@ -83,11 +86,11 @@ async function ogImages() {
 }
 
 const iconSvg = (size: number, pad: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="${pad ? 0 : 14}" fill="#203C42"/>
+  <rect width="64" height="64" rx="${pad ? 0 : 14}" fill="#1b3f4b"/>
   <g transform="translate(${pad ? 14 : 15} ${pad ? 14 : 14}) scale(${pad ? 1.14 : 1.03})">
-    <rect x="3" y="22" width="7" height="16" rx="3.5" fill="#E7896D"/>
+    <rect x="3" y="22" width="7" height="16" rx="3.5" fill="#1f7a8c"/>
     <rect x="14" y="8" width="7" height="30" rx="3.5" fill="#A9C9D0"/>
-    <rect x="25" y="15" width="7" height="23" rx="3.5" fill="#EAD8B8"/>
+    <rect x="25" y="15" width="7" height="23" rx="3.5" fill="#9fe0d3"/>
   </g></svg>`;
 
 async function icons() {

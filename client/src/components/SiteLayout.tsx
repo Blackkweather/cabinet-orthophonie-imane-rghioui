@@ -82,6 +82,11 @@ export default function SiteLayout({ seo, children }: { seo: PageSeo; children: 
           <span>© {new Date().getFullYear()} Cabinet d’Orthophonie Imane Rghioui · Tanger</span>
           <div>
             <Link href="/approche">Notre approche</Link>
+            <Link href="/troubles/begaiement">Bégaiement</Link>
+            <Link href="/troubles/retard-de-langage">Retard de langage</Link>
+            <Link href="/troubles/dyslexie">Dyslexie</Link>
+            <Link href="/troubles/aphasie">Aphasie</Link>
+            <Link href="/troubles/autisme">Autisme</Link>
             <Link href="/cabinet">Le cabinet</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/mentions-legales">Mentions légales</Link>
