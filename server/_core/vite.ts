@@ -5,8 +5,7 @@ import { nanoid } from "nanoid";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import viteConfig from "../../vite.config";
-import { injectSeo, registerSeoFiles, siteOrigin } from "./seo";
-import { NOT_FOUND_PAGE, findPage } from "../../shared/seo";
+import { registerSeoFiles, renderPage, siteOrigin } from "./seo";
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
@@ -43,9 +42,8 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx?v=${nanoid()}"`
       );
       const transformed = await vite.transformIndexHtml(url, template);
-      const known = findPage(req.baseUrl || req.path);
-      const page = injectSeo(transformed, known ?? NOT_FOUND_PAGE, siteOrigin(req));
-      res.status(known ? 200 : 404).set({ "Content-Type": "text/html" }).end(page);
+      const { status, html } = await renderPage(transformed, req.baseUrl || req.path, siteOrigin(req));
+      res.status(status).set({ "Content-Type": "text/html" }).end(html);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
@@ -70,12 +68,10 @@ export function serveStatic(app: Express) {
   const template = () => fs.readFileSync(indexPath, "utf-8");
   // Page routes are answered here, before static files, so index.html always carries the right metadata.
   app.get("*", (req, res, next) => {
-    if (path.extname(req.path) || req.path.startsWith("/api/")) return next();
-    const known = findPage(req.path);
-    res
-      .status(known ? 200 : 404)
-      .set({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" })
-      .send(injectSeo(template(), known ?? NOT_FOUND_PAGE, siteOrigin(req)));
+    if (path.extname(req.path) || req.path.startsWith("/api/") || req.path.startsWith("/media/")) return next();
+    renderPage(template(), req.path, siteOrigin(req))
+      .then(({ status, html }) => res.status(status).set({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }).send(html))
+      .catch(next);
   });
 
   app.use(

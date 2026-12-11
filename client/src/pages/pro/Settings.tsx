@@ -1,6 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { nowInCabinet } from "@shared/booking";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Download, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ErrorLine, Heading, TIME_OPTIONS, shortDate, type SettingsData } from "./shared";
 
@@ -100,6 +100,7 @@ function SettingsForm({ initial, closures }: { initial: Draft; closures: Setting
     </div>
 
     <ClosuresBlock closures={closures} />
+    <AccountBlock />
   </>;
 }
 
@@ -141,4 +142,50 @@ function ClosuresBlock({ closures }: { closures: SettingsData["closures"] }) {
       </ul>
     </div>
   );
+}
+
+function AccountBlock() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [again, setAgain] = useState("");
+  const [done, setDone] = useState(false);
+  const [mismatch, setMismatch] = useState(false);
+  const change = trpc.admin.account.changePassword.useMutation({ onSuccess: () => { setDone(true); setCurrent(""); setNext(""); setAgain(""); } });
+  const utils = trpc.useUtils();
+  const [exporting, setExporting] = useState(false);
+
+  const backup = async () => {
+    setExporting(true);
+    try {
+      const data = await utils.admin.backup.fetch();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `sauvegarde-cabinet-${nowInCabinet().date}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } finally { setExporting(false); }
+  };
+
+  return <>
+    <div className="panel settings-block">
+      <div className="panel-heading"><div><h3>Mon mot de passe</h3><p>Changez-le vous-même, quand vous voulez. Choisissez une phrase d’au moins 10 caractères, que vous n’utilisez nulle part ailleurs.</p></div></div>
+      <form className="form-grid" onSubmit={e => {
+        e.preventDefault(); setDone(false);
+        if (next !== again) return setMismatch(true);
+        setMismatch(false); change.mutate({ current, next });
+      }}>
+        <label className="span2">Mot de passe actuel<input type="password" autoComplete="current-password" required value={current} onChange={e => setCurrent(e.target.value)} /></label>
+        <label>Nouveau mot de passe<input type="password" autoComplete="new-password" required minLength={10} value={next} onChange={e => setNext(e.target.value)} /></label>
+        <label>Confirmer<input type="password" autoComplete="new-password" required minLength={10} value={again} onChange={e => setAgain(e.target.value)} /></label>
+        <div className="span2"><button className="button button-dark" disabled={change.isPending}>{change.isPending ? "Enregistrement…" : "Changer le mot de passe"}</button></div>
+      </form>
+      <ErrorLine error={change.error} />
+      {mismatch && <p className="bk-error" role="alert">Les deux mots de passe ne sont pas identiques.</p>}
+      {done && <p className="bk-ok" role="status">Mot de passe changé. Utilisez-le à la prochaine connexion.</p>}
+    </div>
+
+    <div className="panel settings-block">
+      <div className="panel-heading"><div><h3>Sauvegarde de mes données</h3><p>Téléchargez un fichier avec vos rendez-vous, vos patients, vos réglages et vos textes. Il est confidentiel : gardez-le en lieu sûr, par exemple sur un disque dur à vous.</p></div></div>
+      <button className="button button-dark" disabled={exporting} onClick={backup}><Download size={15} /> {exporting ? "Préparation…" : "Télécharger une sauvegarde"}</button>
+    </div>
+  </>;
 }

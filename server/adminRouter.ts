@@ -3,6 +3,13 @@ import { randomInt } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "./db";
+import { hashPassword, verifyPassword } from "./_core/password";
+import { throttled } from "./_core/rateLimit";
+import { contentSchema, mediaIdsOf } from "../shared/content";
+import { getContent, saveContent } from "./contentStore";
+import { deleteUnusedMedia, mediaExists } from "./mediaStore";
+import { getOwnerHash, setOwnerHash } from "./ownerStore";
+import { appSettings, bookings, closures, patients, sessionNotes } from "../drizzle/schema";
 import {
   REF_ALPHABET, addDays, formatRef, getService, isDateStr, isTimeStr, normalizePhone,
 } from "../shared/booking";
@@ -69,6 +76,52 @@ export const adminRouter = router({
     } catch {
       return { database: false as const };
     }
+  }),
+
+  /** Texts, photos and Google titles of the public pages. */
+  content: router({
+    get: adminProcedure.query(() => getContent()),
+    save: adminProcedure.input(contentSchema).mutation(async ({ input }) => {
+      const ids = [...mediaIdsOf(input)];
+      const known = await mediaExists(ids);
+      if (ids.some(id => !known.has(id))) throw new TRPCError({ code: "BAD_REQUEST", message: "Une photo n’existe plus : renvoyez-la puis enregistrez de nouveau." });
+      const saved = await saveContent(input);
+      await deleteUnusedMedia(mediaIdsOf(saved)).catch(e => console.warn("[Media] cleanup failed:", (e as Error).message));
+      return saved;
+    }),
+  }),
+
+  /** The owner's own sign-in. */
+  account: router({
+    changePassword: adminProcedure
+      .input(z.object({ current: z.string().max(200), next: z.string().min(10, "10 caractères minimum.").max(200) }))
+      .mutation(async ({ input, ctx }) => {
+        if (throttled(`pw:${ctx.req.ip ?? "unknown"}`, 5, 15 * 60 * 1000)) {
+          throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Trop de tentatives. Réessayez dans quelques minutes." });
+        }
+        if (!(await verifyPassword(input.current, await getOwnerHash()))) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Le mot de passe actuel est incorrect." });
+        }
+        if (input.next === input.current) throw new TRPCError({ code: "BAD_REQUEST", message: "Le nouveau mot de passe doit être différent." });
+        await setOwnerHash(await hashPassword(input.next));
+        return { ok: true as const };
+      }),
+  }),
+
+  /** Everything the cabinet owns, as one file to keep. Photos are not included (they are re-uploadable). */
+  backup: adminProcedure.query(async () => {
+    const db = await getDb();
+    if (!db) throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: "La base de données n’est pas disponible." });
+    const [b, p, n, c, s] = await Promise.all([
+      db.select().from(bookings), db.select().from(patients), db.select().from(sessionNotes), db.select().from(closures), db.select().from(appSettings),
+    ]);
+    return {
+      exportedAt: new Date().toISOString(),
+      note: "Sauvegarde du site du cabinet : rendez-vous, patients, journal des séances, fermetures et réglages. Données confidentielles.",
+      bookings: b, patients: p, sessionNotes: n, closures: c,
+      settings: s.filter(r => r.key !== "owner"), // never export the password hash
+      content: await getContent(),
+    };
   }),
 
   bookings: router({

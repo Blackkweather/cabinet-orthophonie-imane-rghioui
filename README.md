@@ -45,4 +45,6 @@ The app listens on `127.0.0.1:3000` only: put a reverse proxy with HTTPS in fron
 
 **Backups**: the only data is the database. With Neon, use its point-in-time restore; with Docker, `docker compose exec db pg_dump -U imane imane > backup.sql` daily, kept off the server.
 
+**Editing the site**: texts, photos and Google titles are edited from the dashboard (tab "Contenu du site"). Photos are stored in the database (resized in the browser, served at `/media/<id>`). See [HANDOVER.md](HANDOVER.md) for ownership, accounts, domain and backups.
+
 **Before going live**: set the real opening hours in Réglages, the Google Maps link, and `SITE_URL`.

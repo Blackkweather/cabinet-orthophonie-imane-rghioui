@@ -3,27 +3,32 @@ import { useSiteConfig } from "@/lib/siteConfig";
 import { Link } from "wouter";
 import { PAGES } from "@shared/seo";
 import { MessageCircle, Phone } from "lucide-react";
+import Rich from "@/components/Rich";
+import { useContent, useT } from "@/lib/content";
+import { pageImage } from "@shared/content";
 
 const seo = PAGES[3];
 
 function ContactContent() {
   const book = useBooking();
   const site = useSiteConfig();
+  const t = useT();
+  const img = pageImage(useContent(), "contact");
   return <>
-    <section className="page-hero" style={{ "--hero": "url('/assets/photo-contact.webp')", "--hero-pos": "center 50%" } as React.CSSProperties}>
+    <section className="page-hero" style={{ "--hero": `url('${img.url}')`, "--hero-pos": img.pos } as React.CSSProperties}>
       <div className="page-hero-copy">
         <div className="eyebrow light"><span className="eyebrow-dot"></span> Rendez-vous</div>
-        <h1>On commence<br/><i>quand vous êtes prêt.</i></h1>
-        <p>Un premier échange suffit pour comprendre votre besoin et choisir la meilleure façon d’avancer.</p>
+        <h1><Rich text={t("contact.hero.title")} /></h1>
+        <p>{t("contact.hero.lead")}</p>
         <div className="hero-actions"><button className="button button-coral" onClick={book}>Choisir un créneau</button></div>
       </div>
     </section>
     <section className="story-section light-section">
       <div className="section-kicker">Réserver en ligne</div>
       <div className="story-grid">
-        <div><h2>Trois façons<br/><i>de commencer.</i></h2></div>
+        <div><h2><Rich text={t("contact.how.title")} /></h2></div>
         <div className="story-text">
-          <p>Choisissez le type de rendez-vous, un jour et une heure : la réservation est confirmée immédiatement, et vous pouvez l’annuler à tout moment avec votre référence.</p>
+          <p>{t("contact.how.text")}</p>
           <ul className="service-list">
             {site.services.map(s => <li key={s.id}><strong>{s.label}</strong><span>{s.detail ? `${s.detail}, ` : ""}{s.durationMin} min</span></li>)}
           </ul>

@@ -2,20 +2,22 @@ import Brand from "@/components/Brand";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { addDays, formatLongDate, nowInCabinet, toMinutes, weekdayOf } from "@shared/booking";
-import { CalendarClock, CalendarDays, FileText, LayoutDashboard, LogIn, Settings as SettingsIcon, Users, X } from "lucide-react";
+import { CalendarClock, CalendarDays, FileText, LayoutDashboard, LogIn, PenLine, Settings as SettingsIcon, Users, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BookingEditor, BookingsTab } from "./pro/Bookings";
+import { ContentTab } from "./pro/Content";
 import { PatientFile, PatientsTab } from "./pro/Patients";
 import { SettingsTab } from "./pro/Settings";
 import { Heading, STATUS_LABEL, dayLabel, initials, monday, toneFor, type Booking, type PatientRow } from "./pro/shared";
 
-type Tab = "overview" | "agenda" | "bookings" | "patients" | "settings";
+type Tab = "overview" | "agenda" | "bookings" | "patients" | "content" | "settings";
 
 const TABS = [
   { id: "overview", label: "Vue d’ensemble", icon: LayoutDashboard },
   { id: "agenda", label: "Agenda", icon: CalendarDays },
   { id: "bookings", label: "Rendez-vous", icon: CalendarClock },
   { id: "patients", label: "Patients", icon: Users },
+  { id: "content", label: "Contenu du site", icon: PenLine },
   { id: "settings", label: "Réglages", icon: SettingsIcon },
 ] as const;
 
@@ -66,6 +68,7 @@ export default function ProDashboard({ onBack }: { onBack: () => void }) {
           {tab === "agenda" && <Agenda onOpen={openBooking} onNew={seed => setEditor({ booking: null, seed })} />}
           {tab === "bookings" && <BookingsTab onOpen={openBooking} onNew={() => setEditor({ booking: null })} />}
           {tab === "patients" && <PatientsTab onOpen={setFile} onNew={() => setFile("new")} />}
+          {tab === "content" && <ContentTab />}
           {tab === "settings" && <SettingsTab />}
         </div>
       </div>

@@ -1,4 +1,9 @@
-import { index, integer, pgEnum, pgTable, primaryKey, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
+import { customType, index, integer, pgEnum, pgTable, primaryKey, serial, text, timestamp, varchar } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+  fromDriver: v => Buffer.from(v),
+});
 
 export const roleEnum = pgEnum("role", ["user", "admin"]);
 export const bookingStatusEnum = pgEnum("booking_status", ["confirmed", "cancelled", "done", "no_show"]);
@@ -124,4 +129,13 @@ export const appSettings = pgTable("app_settings", {
   key: varchar("key", { length: 64 }).primaryKey(),
   value: text("value").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().$onUpdate(() => new Date()).notNull(),
+});
+
+/** Photos uploaded from the dashboard. Small (resized in the browser), served at /media/<id>. */
+export const media = pgTable("media", {
+  id: serial("id").primaryKey(),
+  mime: varchar("mime", { length: 32 }).notNull(),
+  data: bytea("data").notNull(),
+  bytes: integer("bytes").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

@@ -1,5 +1,7 @@
 import SiteLayout, { useBooking } from "@/components/SiteLayout";
 import { CONDITIONS, findCondition } from "@shared/conditions";
+import { pageImage, resolveCondition } from "@shared/content";
+import { useContent } from "@/lib/content";
 import { PAGES } from "@shared/seo";
 import { Check } from "lucide-react";
 import { useId, useState } from "react";
@@ -31,15 +33,18 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 }
 
 export default function Condition({ slug }: { slug: string }) {
-  const c = findCondition(slug);
+  const base = findCondition(slug);
   const book = useBooking();
-  if (!c) return <NotFound />;
+  const content = useContent();
+  if (!base) return <NotFound />;
+  const c = resolveCondition(base, content);
+  const img = pageImage(content, c.slug);
   const seo = PAGES.find(p => p.path === `/troubles/${c.slug}`)!;
-  const others = CONDITIONS.filter(o => o.slug !== c.slug);
+  const others = CONDITIONS.filter(o => o.slug !== c.slug).map(o => resolveCondition(o, content));
 
   return (
     <SiteLayout seo={seo}>
-      <section className="page-hero" style={{ "--hero": `url('/assets/photo-${c.photo.name}.webp')`, "--hero-pos": c.photo.pos } as React.CSSProperties}>
+      <section className="page-hero" style={{ "--hero": `url('${img.url}')`, "--hero-pos": img.pos } as React.CSSProperties}>
         <div className="page-hero-copy">
           <div className="eyebrow light"><span className="eyebrow-dot"></span> {c.name}</div>
           <h1>{c.h1[0]}<br /><i>{c.h1[1]}</i></h1>

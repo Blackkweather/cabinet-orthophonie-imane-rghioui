@@ -1,10 +1,12 @@
 import BookingModal from "@/components/BookingModal";
 import Brand from "@/components/Brand";
 import { useSeo } from "@/hooks/useSeo";
+import { useContent } from "@/lib/content";
+import { applySeo } from "@shared/content";
 import { initMotion, type MotionController } from "@/lib/motion";
 import type { PageSeo } from "@shared/seo";
 import { LogIn, Menu, X } from "lucide-react";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 
 const BookingContext = createContext<() => void>(() => {});
@@ -18,7 +20,9 @@ const NAV = [
 ] as const;
 
 export default function SiteLayout({ seo, children }: { seo: PageSeo; children: React.ReactNode }) {
-  useSeo(seo);
+  const content = useContent();
+  const edited = useMemo(() => applySeo(seo, content), [seo, content]);
+  useSeo(edited);
   const [location, navigate] = useLocation();
   const shellRef = useRef<HTMLDivElement>(null);
   const motion = useRef<MotionController | null>(null);

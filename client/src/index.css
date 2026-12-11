@@ -196,3 +196,32 @@ button.patient-cell.as-button{text-align:left;background:none;cursor:pointer;pad
 @media(max-width:800px){.service-row{grid-template-columns:1fr 1fr}.hours-row{grid-template-columns:1fr}.tab-row{overflow-x:auto}}
 
 @media(max-width:1100px) and (min-width:801px){.hero-note{display:none}}
+
+/* ── Dashboard: site content editor ─────────────────────────────────────── */
+.ct-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.ct-status{min-height:44px;margin:6px 0 4px;display:flex;align-items:center}.ct-saved{font-size:12px;color:#2f6b3a}
+.ct-dirty{font-size:12px;color:#8a5a14;background:#fbf3e2;border:1px solid #ecd9ad;padding:8px 12px;border-radius:8px;display:inline-block}
+.ct-note{margin:0 0 16px!important;max-width:720px;line-height:1.6}
+.ct-field{padding:14px 0;border-top:1px solid var(--line)}
+.ct-label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.ct-label label{font-size:12px;font-weight:600;color:var(--ink)}
+.ct-reset{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--navy);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ct-field input,.ct-field textarea,.ct-faq-item input,.ct-faq-item textarea,.form-grid textarea{width:100%;border:1px solid var(--line);border-radius:2px;padding:10px 12px;font:inherit;font-size:13px;line-height:1.55;background:#fff;color:var(--ink);resize:vertical}
+.ct-field input:focus,.ct-field textarea:focus,.ct-faq-item input:focus,.ct-faq-item textarea:focus,.form-grid textarea:focus{border-color:var(--coral);outline:0}
+.ct-hint{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.55}
+.ct-preview{display:block;margin-top:8px;padding:12px 14px;border-radius:8px;background:var(--navy);color:#fff;font:normal 22px/1.15 Georgia,serif;letter-spacing:-.03em}.ct-preview i{color:#9ad3d1}
+.ct-count{font-size:11px;color:var(--muted)}.ct-count.warn{color:#8a5a14}.ct-count.over{color:#a23d27}
+.ct-photo{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:22px;padding:6px 0 22px;align-items:start}
+.ct-photo-frame{aspect-ratio:16/9;border-radius:12px;background-size:cover;background-color:#ece8de;border:1px solid var(--line)}
+.ct-photo-side strong{font-size:13px}.ct-photo-side p{margin:6px 0 12px}
+.ct-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ct-range{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px;font-size:11px;color:var(--muted);margin-top:6px}.ct-range input{width:100%;accent-color:var(--navy)}
+.ct-faq{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
+.ct-faq-item{display:grid;grid-template-columns:1fr 32px;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fcfbf8}
+.ct-faq-item textarea{grid-column:1}.ct-faq-item .row-more{grid-row:1/3;grid-column:2;align-self:start}
+.ct-restore{margin-top:22px}
+.ct-snippet{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 6px;font-family:Arial,sans-serif}
+.ct-snippet small{display:block;color:#1a7a43;font-size:12px}.ct-snippet strong{display:block;color:#1a0dab;font-weight:400;font-size:18px;line-height:1.3;margin:2px 0}.ct-snippet span{display:block;color:#4d5156;font-size:13px;line-height:1.5}
+.ct-savebar{display:flex;gap:12px;align-items:center;margin:8px 0 40px}
+.link-button svg{vertical-align:-1px}
+@media(max-width:800px){.ct-photo{grid-template-columns:1fr}.ct-range{grid-template-columns:1fr}}
