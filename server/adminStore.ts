@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, like, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lte, or } from "drizzle-orm";
 import { bookingCells, bookings, patients, sessionNotes, type Booking } from "../drizzle/schema";
 import { cellsFor } from "../shared/booking";
 import { SlotTakenError } from "./bookingStore";
@@ -15,7 +15,7 @@ const db = async () => {
 function isDuplicateKey(error: unknown): boolean {
   let e: any = error;
   for (let i = 0; e && i < 4; i++, e = e.cause) {
-    if (e.code === "ER_DUP_ENTRY" || e.errno === 1062) return true;
+    if (e.code === "23505") return true; // Postgres unique_violation
   }
   return false;
 }
@@ -48,7 +48,7 @@ export const adminStore = {
     if (f.statuses?.length) conds.push(inArray(bookings.status, f.statuses));
     if (f.search?.trim()) {
       const t = likeTerm(f.search.trim());
-      conds.push(or(like(bookings.fullName, t), like(bookings.phone, t), like(bookings.patientName, t), like(bookings.ref, t))!);
+      conds.push(or(ilike(bookings.fullName, t), ilike(bookings.phone, t), ilike(bookings.patientName, t), ilike(bookings.ref, t))!);
     }
     return d.select().from(bookings).where(and(...conds)).orderBy(asc(bookings.date), asc(bookings.time)).limit(2000);
   },
@@ -64,8 +64,8 @@ export const adminStore = {
     const d = await db();
     try {
       return await d.transaction(async tx => {
-        const [res] = await tx.insert(bookings).values({ ...b, status: "confirmed", source: "admin" });
-        const id = (res as unknown as { insertId: number }).insertId;
+        const [row] = await tx.insert(bookings).values({ ...b, status: "confirmed", source: "admin" }).returning({ id: bookings.id });
+        const id = row.id;
         await tx.insert(bookingCells).values(cellsFor(b.time, b.durationMin).map(time => ({ date: b.date, time, bookingId: id })));
         return id;
       });

@@ -1,20 +1,19 @@
-# Production-style stack: the site + its MySQL database.
+# Production-style stack: the site + its Postgres database.
 #   1. cp .env.example .env   and fill OWNER_EMAIL, OWNER_PASSWORD_HASH, SESSION_SECRET, SITE_URL, DB_PASSWORD
 #   2. docker compose up -d --build
 # Put a reverse proxy with HTTPS (Caddy, nginx, Traefik) in front of port 3000.
 services:
   db:
-    image: mysql:8.4
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: imane
-      MYSQL_USER: imane
-      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
-      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      POSTGRES_DB: imane
+      POSTGRES_USER: imane
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     volumes:
-      - dbdata:/var/lib/mysql
+      - dbdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u imane -p$$MYSQL_PASSWORD --silent"]
+      test: ["CMD-SHELL", "pg_isready -U imane -d imane"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -27,7 +26,7 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      DATABASE_URL: mysql://imane:${DB_PASSWORD}@db:3306/imane
+      DATABASE_URL: postgresql://imane:${DB_PASSWORD}@db:5432/imane
       NODE_ENV: production
       PORT: "3000"
     ports:

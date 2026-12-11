@@ -1,15 +1,9 @@
 import { defineConfig } from "drizzle-kit";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error("DATABASE_URL is required to run drizzle commands");
-}
-
+// `drizzle-kit generate` only reads the schema; the URL matters for push/studio.
 export default defineConfig({
   schema: "./drizzle/schema.ts",
   out: "./drizzle",
-  dialect: "mysql",
-  dbCredentials: {
-    url: connectionString,
-  },
+  dialect: "postgresql",
+  dbCredentials: { url: process.env.DATABASE_URL ?? "postgresql://localhost/imane" },
 });

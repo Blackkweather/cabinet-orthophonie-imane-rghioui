@@ -1,4 +1,4 @@
-import { and, desc, eq, like, ne, or } from "drizzle-orm";
+import { and, desc, eq, ilike, ne, or } from "drizzle-orm";
 import { patients, type Patient } from "../drizzle/schema";
 import { getDb } from "./db";
 
@@ -35,15 +35,14 @@ export const patientStore = {
     else conditions.push(ne(patients.status, "archived"));
     if (opts.search?.trim()) {
       const t = likeTerm(opts.search.trim());
-      conditions.push(or(like(patients.firstName, t), like(patients.lastName, t), like(patients.guardianName, t), like(patients.objective, t), like(patients.phone, t), like(patients.diagnosis, t))!);
+      conditions.push(or(ilike(patients.firstName, t), ilike(patients.lastName, t), ilike(patients.guardianName, t), ilike(patients.objective, t), ilike(patients.phone, t), ilike(patients.diagnosis, t))!);
     }
     return d.select().from(patients).where(and(...conditions)).orderBy(desc(patients.updatedAt)).limit(500);
   },
 
   async create(input: PatientInput): Promise<Patient> {
     const d = await db();
-    const [res] = await d.insert(patients).values({ ...input, status: "active" });
-    const [row] = await d.select().from(patients).where(eq(patients.id, (res as unknown as { insertId: number }).insertId)).limit(1);
+    const [row] = await d.insert(patients).values({ ...input, status: "active" }).returning();
     return row;
   },
 

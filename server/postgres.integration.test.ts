@@ -1,16 +1,14 @@
-// Runs against a real MySQL. Skipped unless TEST_DATABASE_URL is set, e.g.
-//   TEST_DATABASE_URL=mysql://root@127.0.0.1:3306/imane_test pnpm test   (after `pnpm db:migrate` on that database)
+// Runs against a real Postgres engine: an in-memory PGlite by default, or TEST_DATABASE_URL (e.g. a throwaway Neon branch).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { bookingCells, bookings } from "../drizzle/schema";
 import { addDays, cellsFor, nowInCabinet, weekdayOf } from "../shared/booking";
 import type { TrpcContext } from "./_core/context";
 import { getDb } from "./db";
+import { prepareTestDb } from "./testUtils";
 import { SlotTakenError, getBookingStore, type NewBooking } from "./bookingStore";
 import { appRouter } from "./routers";
 
-const url = process.env.TEST_DATABASE_URL;
-if (url) process.env.DATABASE_URL = url;
 
 let seq = 0;
 function weekday(offset = 4) {
@@ -28,8 +26,9 @@ const ctx = (user: TrpcContext["user"], ip: string) =>
   ({ user, req: { headers: {}, ip }, res: { cookie() {}, clearCookie() {} } }) as unknown as TrpcContext;
 const admin = { id: 1, openId: "owner", name: "Imane", email: "o@x.y", role: "admin" as const };
 
-describe.skipIf(!url)("MySQL integration", () => {
+describe("Postgres integration", () => {
   beforeAll(async () => {
+    await prepareTestDb();
     const db = (await getDb())!;
     await db.delete(bookingCells);
     await db.delete(bookings);

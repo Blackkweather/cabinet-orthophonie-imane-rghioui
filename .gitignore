@@ -9,6 +9,7 @@ build/
 
 # Vercel function bundle (generated at build) and local Vercel link
 api/index.js
+.data/
 .vercel
 .prod-credentials.txt
 

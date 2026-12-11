@@ -61,8 +61,12 @@ describe("auth.login", () => {
     const a = makeCtx(), b = makeCtx();
     const badPass = appRouter.createCaller(a.ctx).auth.login({ email: "imane@example.com", password: "nope" });
     const badMail = appRouter.createCaller(b.ctx).auth.login({ email: "other@example.com", password: PASSWORD });
-    await expect(badPass).rejects.toMatchObject({ code: "UNAUTHORIZED", message: "Email ou mot de passe incorrect." });
-    await expect(badMail).rejects.toMatchObject({ code: "UNAUTHORIZED", message: "Email ou mot de passe incorrect." });
+    // Settle both together: a rejection that nobody awaits yet would be reported as unhandled.
+    const results = await Promise.allSettled([badPass, badMail]);
+    for (const r of results) {
+      expect(r.status).toBe("rejected");
+      expect((r as PromiseRejectedResult).reason).toMatchObject({ code: "UNAUTHORIZED", message: "Email ou mot de passe incorrect." });
+    }
     expect(a.cookies.length + b.cookies.length).toBe(0);
   });
 

@@ -1,14 +1,12 @@
-// Dashboard back-end against a real MySQL. Skipped unless TEST_DATABASE_URL is set.
+// Dashboard back-end against a real Postgres engine (in-memory PGlite, or TEST_DATABASE_URL).
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { appAdminTables } from "./testUtils";
+import { appAdminTables, prepareTestDb } from "./testUtils";
 import { addDays, nowInCabinet, weekdayOf } from "../shared/booking";
 import type { TrpcContext } from "./_core/context";
 import { getDb } from "./db";
 import { invalidateSettingsCache } from "./settingsStore";
 import { appRouter } from "./routers";
 
-const url = process.env.TEST_DATABASE_URL;
-if (url) process.env.DATABASE_URL = url;
 
 const ctx = (user: TrpcContext["user"], ip: string) =>
   ({ user, req: { headers: {}, ip }, res: { cookie() {}, clearCookie() {} } }) as unknown as TrpcContext;
@@ -31,8 +29,11 @@ async function wipe() {
   invalidateSettingsCache();
 }
 
-describe.skipIf(!url)("Admin dashboard (MySQL)", () => {
-  beforeAll(wipe);
+describe("Admin dashboard (Postgres)", () => {
+  beforeAll(async () => {
+    await prepareTestDb();
+    await wipe();
+  });
   afterAll(wipe);
 
   it("refuses visitors and non-admin users on every admin procedure", async () => {

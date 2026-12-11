@@ -37,12 +37,12 @@ export interface BookingStore {
 function isDuplicateKey(error: unknown): boolean {
   let e: any = error;
   for (let i = 0; e && i < 4; i++, e = e.cause) {
-    if (e.code === "ER_DUP_ENTRY" || e.errno === 1062) return true;
+    if (e.code === "23505") return true; // Postgres unique_violation
   }
   return false;
 }
 
-const mysqlStore: BookingStore = {
+const pgStore: BookingStore = {
   async takenCells(dates) {
     const db = (await getDb())!;
     if (!dates.length) return new Set();
@@ -54,8 +54,8 @@ const mysqlStore: BookingStore = {
     const db = (await getDb())!;
     try {
       await db.transaction(async tx => {
-        const [res] = await tx.insert(bookings).values({ ...b, status: "confirmed" });
-        const bookingId = (res as unknown as { insertId: number }).insertId;
+        const [row] = await tx.insert(bookings).values({ ...b, status: "confirmed" }).returning({ id: bookings.id });
+        const bookingId = row.id;
         await tx.insert(bookingCells).values(
           cellsFor(b.time, b.durationMin).map(time => ({ date: b.date, time, bookingId })),
         );
@@ -114,7 +114,7 @@ export function setBookingStoreForTests(store: BookingStore | null) {
 
 export async function getBookingStore(): Promise<BookingStore> {
   if (override) return override;
-  if (await getDb()) return mysqlStore;
+  if (await getDb()) return pgStore;
   // Never fall back to memory or browser storage: a booking that isn't in the database doesn't exist.
   throw new Error("Database is not available: bookings cannot be saved.");
 }

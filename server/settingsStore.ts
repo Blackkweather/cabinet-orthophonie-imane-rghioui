@@ -143,7 +143,7 @@ export async function saveSettings(next: Settings): Promise<Settings> {
   const db = await getDb();
   if (!db) throw new Error("Database is not available.");
   const value = JSON.stringify(next);
-  await db.insert(appSettings).values({ key: KEY, value }).onDuplicateKeyUpdate({ set: { value } });
+  await db.insert(appSettings).values({ key: KEY, value }).onConflictDoUpdate({ target: appSettings.key, set: { value, updatedAt: new Date() } });
   cache = { at: Date.now(), value: next };
   return next;
 }
@@ -168,8 +168,8 @@ export async function getSchedule(): Promise<ScheduleConfig> {
 export async function addClosure(c: Omit<ClosureDef, "id">) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available.");
-  const [res] = await db.insert(closuresTable).values({ ...c, reason: c.reason ?? null });
-  return (res as unknown as { insertId: number }).insertId;
+  const [row] = await db.insert(closuresTable).values({ ...c, reason: c.reason ?? null }).returning({ id: closuresTable.id });
+  return row.id;
 }
 
 export async function removeClosure(id: number) {
