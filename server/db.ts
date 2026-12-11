@@ -21,9 +21,10 @@ function isReadStatement(query: unknown): boolean {
 function createDb(uri: string) {
   const pool = mysql.createPool({
     uri,
-    connectionLimit: 10,
+    // Serverless: every instance has its own pool, so keep it small (DB_POOL_SIZE) to stay under the database's connection limit.
+    connectionLimit: Number(process.env.DB_POOL_SIZE) || 10,
     // mysql2 closes idle connections only when maxIdle is below connectionLimit.
-    maxIdle: 5,
+    maxIdle: Math.min(5, Number(process.env.DB_POOL_SIZE) || 5),
     idleTimeout: IDLE_TIMEOUT_MS,
   });
 
