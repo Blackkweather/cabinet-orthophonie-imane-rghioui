@@ -2,9 +2,33 @@ import SiteLayout, { useBooking } from "@/components/SiteLayout";
 import { CONDITIONS, findCondition } from "@shared/conditions";
 import { PAGES } from "@shared/seo";
 import { Check } from "lucide-react";
+import { useId, useState } from "react";
 import { Link } from "wouter";
 import { ContactBand } from "./Home";
 import NotFound from "./NotFound";
+
+/** Opens when the pointer rests on it (mouse); a click or tap keeps it open, which also serves touch and keyboard. */
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const id = useId();
+  const open = hover || pinned;
+  return (
+    <div
+      className={`faq-item${open ? " open" : ""}`}
+      onPointerEnter={e => e.pointerType === "mouse" && setHover(true)}
+      onPointerLeave={() => setHover(false)}
+    >
+      <button type="button" className="faq-q" aria-expanded={open} aria-controls={id} onClick={() => setPinned(p => !p)}>
+        <span>{q}</span>
+        <span className="faq-icon" aria-hidden="true" />
+      </button>
+      <div className="faq-body" id={id} role="region" aria-label={q}>
+        <div><p>{a}</p></div>
+      </div>
+    </div>
+  );
+}
 
 export default function Condition({ slug }: { slug: string }) {
   const c = findCondition(slug);
@@ -44,7 +68,7 @@ export default function Condition({ slug }: { slug: string }) {
         </div>
         <div className="faq">
           <h3>Questions fréquentes</h3>
-          {c.faq.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+          {c.faq.map(f => <FaqItem key={f.q} q={f.q} a={f.a} />)}
         </div>
         <p className="cond-disclaimer">Ces informations sont générales et ne remplacent pas un bilan. Seule une évaluation par l’orthophoniste permet de poser un avis adapté à chaque personne.</p>
         <div className="cond-more">
