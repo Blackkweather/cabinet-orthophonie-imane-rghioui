@@ -215,10 +215,10 @@ export function buildIcs(b: { ref: string; date: string; time: string; durationM
 }
 
 const DAY_NAMES = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-/** Human-readable opening hours, Monday first, e.g. "Lundi : 09:00–13:00 · 15:00–19:00". */
+/** Human-readable opening hours, Monday first, e.g. "Lundi : 09:00–13:00 et 15:00–19:00". */
 export function openingHoursLines(hours: Hours = OPENING_HOURS): string[] {
   return [1, 2, 3, 4, 5, 6, 0].map(d => {
     const w = hours[d] ?? [];
-    return `${DAY_NAMES[d]} : ${w.length ? w.map(([a, b]) => `${a}–${b}`).join(" · ") : "fermé"}`;
+    return `${DAY_NAMES[d]} : ${w.length ? w.map(([a, b]) => `${a}–${b}`).join(" et ") : "fermé"}`;
   });
 }

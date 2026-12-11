@@ -5,7 +5,7 @@ import { CONDITIONS } from "./conditions";
 
 export const SITE = {
   name: "Cabinet d’Orthophonie Imane Rghioui",
-  shortName: "Imane Rghioui · Orthophoniste",
+  shortName: "Imane Rghioui",
   locale: "fr_MA",
   lang: "fr",
   city: "Tanger",

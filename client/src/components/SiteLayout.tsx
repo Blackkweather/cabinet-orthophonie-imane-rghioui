@@ -79,7 +79,7 @@ export default function SiteLayout({ seo, children }: { seo: PageSeo; children: 
 
         <footer>
           <Brand />
-          <span>© {new Date().getFullYear()} Cabinet d’Orthophonie Imane Rghioui · Tanger</span>
+          <span>© {new Date().getFullYear()} Cabinet d’Orthophonie Imane Rghioui, Tanger</span>
           <div>
             <Link href="/approche">Notre approche</Link>
             <Link href="/troubles/begaiement">Bégaiement</Link>

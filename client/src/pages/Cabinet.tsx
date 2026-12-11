@@ -18,13 +18,13 @@ export default function Cabinet() {
         </div>
       </section>
       <section className="cabinet-section">
-        <div className="cabinet-image" role="img" aria-label="Illustration d’une terrasse de Tanger face à la mer"><div className="image-card"><div className="image-card-label">Nous trouver</div><strong>Quartier Nasr,<br/>Tanger.</strong><span>2ème étage · Bureau N°8</span></div></div>
+        <div className="cabinet-image" role="img" aria-label="Illustration d’une terrasse de Tanger face à la mer"><div className="image-card"><div className="image-card-label">Nous trouver</div><strong>Quartier Nasr,<br/>Tanger.</strong><span>2ème étage, Bureau N°8</span></div></div>
         <div className="cabinet-copy">
           <div className="section-kicker">Informations pratiques</div>
           <h2>Venir<br/><i>au cabinet.</i></h2>
           <p>Le cabinet reçoit sur rendez-vous. Vous pouvez réserver en ligne, par téléphone ou par WhatsApp.</p>
           <div className="mini-info">
-            <div><span className="mini-icon"><Stethoscope size={17}/></span><span><strong>Orthophonie</strong><small>Bilan · rééducation · guidance parentale</small></span></div>
+            <div><span className="mini-icon"><Stethoscope size={17}/></span><span><strong>Orthophonie</strong><small>Bilan, rééducation, guidance parentale</small></span></div>
             <div><span className="mini-icon"><MapPin size={17}/></span><span><strong>Adresse</strong><small>{site.contact.streetAddress}</small></span></div>
             <div><span className="mini-icon"><Phone size={17}/></span><span><strong>Téléphone</strong><small><a href={`tel:${site.contact.phone.replace(/\s/g, "")}`}>{site.contact.phone}</a></small></span></div>
             <div><span className="mini-icon"><MessageCircle size={17}/></span><span><strong>WhatsApp</strong><small><a href={`https://wa.me/${site.contact.whatsapp}`} target="_blank" rel="noopener noreferrer">Écrire au cabinet</a></small></span></div>

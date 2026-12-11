@@ -18,7 +18,7 @@ function HomeContent() {
     </div>
     <section className="hero-section" id="accueil">
       <div className="hero-copy">
-        <div className="eyebrow light"><span className="eyebrow-dot"></span> Cabinet d’orthophonie · Tanger</div>
+        <div className="eyebrow light"><span className="eyebrow-dot"></span> Cabinet d’orthophonie, Tanger</div>
         <h1>Redonner<br/><i>du sens</i><br/>à chaque mot.</h1>
         <p>Une parole confiante, une communication fluide, une vie meilleure : bilan et rééducation de la voix, de la parole et du langage, pour les enfants, les adolescents et les adultes.</p>
         <div className="hero-actions"><button className="button button-coral" onClick={book}>Prendre rendez-vous</button><Link className="text-button light-text" href="/approche">Découvrir l’approche</Link></div>
@@ -56,7 +56,7 @@ function HomeContent() {
         <h2>Un cabinet<br/><i>près de chez vous.</i></h2>
         <p>Le cabinet d’Imane Rghioui vous accueille au quartier Nasr, à Tanger, sur rendez-vous : bilan, rééducation individualisée et guidance parentale.</p>
         <div className="mini-info">
-          <div><span className="mini-icon"><Stethoscope size={17}/></span><span><strong>Orthophonie</strong><small>Bilan · suivi · guidance</small></span></div>
+          <div><span className="mini-icon"><Stethoscope size={17}/></span><span><strong>Orthophonie</strong><small>Bilan, suivi, guidance</small></span></div>
           <div><span className="mini-icon"><MapPin size={17}/></span><span><strong>Quartier Nasr, Tanger</strong><small>{CABINET.streetAddress.replace(/^Quartier Nasr, /, "").replace(/, Tanger$/, "")}</small></span></div>
         </div>
         <Link className="button button-dark cabinet-link" href="/cabinet">Découvrir le cabinet</Link>

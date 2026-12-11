@@ -25,7 +25,7 @@ function ContactContent() {
         <div className="story-text">
           <p>Choisissez le type de rendez-vous, un jour et une heure : la réservation est confirmée immédiatement, et vous pouvez l’annuler à tout moment avec votre référence.</p>
           <ul className="service-list">
-            {site.services.map(s => <li key={s.id}><strong>{s.label}</strong><span>{s.detail} · {s.durationMin} min</span></li>)}
+            {site.services.map(s => <li key={s.id}><strong>{s.label}</strong><span>{s.detail ? `${s.detail}, ` : ""}{s.durationMin} min</span></li>)}
           </ul>
           <div className="contact-actions">
             <button className="button button-dark" onClick={book}>Prendre rendez-vous</button>

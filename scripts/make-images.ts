@@ -86,10 +86,10 @@ function overlay(c: Card) {
     <text x="${left ? pad + 44 : W - pad - 150 + 44}" y="86" font-family="Georgia, serif" font-size="34" fill="#fff" letter-spacing="-1">imane</text>
     <text x="${left ? pad + 44 : W - pad - 150 + 44}" y="106" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#fff" fill-opacity=".75" letter-spacing="3.2">ORTHOPHONIE</text>
     <circle cx="${left ? pad + 4 : W - pad - 4}" cy="${top - 28}" r="4.5" fill="#1f7a8c"/>
-    <text x="${left ? pad + 20 : W - pad - 20}" y="${top - 22}" text-anchor="${anchor}" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#fff" fill-opacity=".82" letter-spacing="3.4">CABINET D’ORTHOPHONIE · TANGER</text>
+    <text x="${left ? pad + 20 : W - pad - 20}" y="${top - 22}" text-anchor="${anchor}" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#fff" fill-opacity=".82" letter-spacing="3.4">CABINET D’ORTHOPHONIE, TANGER</text>
     ${headline}
     <rect x="${ruleX}" y="${H - 88}" width="64" height="3" rx="1.5" fill="#1f7a8c"/>
-    <text x="${x}" y="${H - 46}" text-anchor="${anchor}" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#fff" fill-opacity=".88" letter-spacing="1.2">Imane Rghioui · Orthophoniste</text>
+    <text x="${x}" y="${H - 46}" text-anchor="${anchor}" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#fff" fill-opacity=".88" letter-spacing="1.2">Imane Rghioui, orthophoniste</text>
   </svg>`);
 }
 

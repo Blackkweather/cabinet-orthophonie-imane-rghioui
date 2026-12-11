@@ -143,7 +143,7 @@ export default function BookingModal({ onClose }: { onClose: () => void }) {
 
         {step === "slot" && <>
           <h3 id="bk-title">Choisir un créneau</h3>
-          <p className="bk-lead">{service.label} · {service.durationMin} min · Tanger</p>
+          <p className="bk-lead">{service.label}, {service.durationMin} min, Tanger</p>
           {error && <p className="bk-error" role="alert">{error}</p>}
           {slots.isLoading && <p className="bk-muted">Chargement des disponibilités…</p>}
           {slots.isError && <p className="bk-error" role="alert">Impossible de charger les créneaux. <button className="bk-link" onClick={() => slots.refetch()}>Réessayer</button></p>}
@@ -171,7 +171,7 @@ export default function BookingModal({ onClose }: { onClose: () => void }) {
 
         {step === "details" && date && time && <>
           <h3 id="bk-title">Vos coordonnées</h3>
-          <p className="bk-lead bk-recap"><Check size={14} /> {service.label} · {formatLongDate(date)} à {time}</p>
+          <p className="bk-lead bk-recap"><Check size={14} /> {service.label}, {formatLongDate(date)} à {time}</p>
           <form className="bk-form" onSubmit={submit} noValidate>
             <label>Votre nom<input autoComplete="name" value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} required /></label>
             <label>Téléphone / WhatsApp<input type="tel" inputMode="tel" autoComplete="tel" placeholder="06 12 34 56 78" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} required /></label>
