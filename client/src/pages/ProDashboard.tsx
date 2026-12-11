@@ -21,6 +21,16 @@ const TABS = [
 
 type EditorState = { booking: Booking | null; seed?: { date?: string; time?: string; patient?: PatientRow } } | null;
 
+function DatabaseBanner() {
+  const status = trpc.admin.status.useQuery(undefined, { refetchInterval: 60_000 });
+  if (!status.data || status.data.database) return null;
+  return (
+    <div className="bk-error" role="alert" style={{ margin: "0 0 20px" }}>
+      <strong>La base de données n’est pas connectée.</strong> Les rendez-vous, les patients et les réglages ne peuvent pas être chargés ni enregistrés. Ajoutez la variable <code>DATABASE_URL</code> sur l’hébergeur, puis redéployez.
+    </div>
+  );
+}
+
 export default function ProDashboard({ onBack }: { onBack: () => void }) {
   const { logout } = useAuth();
   const [tab, setTab] = useState<Tab>("overview");
@@ -51,6 +61,7 @@ export default function ProDashboard({ onBack }: { onBack: () => void }) {
           {TABS.map(t => <button key={t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(t.id)}>{t.label}</button>)}
         </nav>
         <div className="dashboard-content">
+          <DatabaseBanner />
           {tab === "overview" && <Overview go={setTab} onOpen={openBooking} />}
           {tab === "agenda" && <Agenda onOpen={openBooking} onNew={seed => setEditor({ booking: null, seed })} />}
           {tab === "bookings" && <BookingsTab onOpen={openBooking} onNew={() => setEditor({ booking: null })} />}

@@ -1,6 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { randomInt } from "node:crypto";
+import { sql } from "drizzle-orm";
 import { z } from "zod";
+import { getDb } from "./db";
 import {
   REF_ALPHABET, addDays, formatRef, getService, isDateStr, isTimeStr, normalizePhone,
 } from "../shared/booking";
@@ -57,6 +59,18 @@ const wrap = async <T>(fn: () => Promise<T>): Promise<T> => {
 };
 
 export const adminRouter = router({
+  /** Lets the dashboard explain clearly when the database is not connected. */
+  status: adminProcedure.query(async () => {
+    const db = await getDb();
+    if (!db) return { database: false as const };
+    try {
+      await db.execute(sql`select 1`);
+      return { database: true as const };
+    } catch {
+      return { database: false as const };
+    }
+  }),
+
   bookings: router({
     list: adminProcedure
       .input(z.object({

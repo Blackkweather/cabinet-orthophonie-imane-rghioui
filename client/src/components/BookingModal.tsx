@@ -146,7 +146,11 @@ export default function BookingModal({ onClose }: { onClose: () => void }) {
           <p className="bk-lead">{service.label}, {service.durationMin} min, Tanger</p>
           {error && <p className="bk-error" role="alert">{error}</p>}
           {slots.isLoading && <p className="bk-muted">Chargement des disponibilités…</p>}
-          {slots.isError && <p className="bk-error" role="alert">Impossible de charger les créneaux. <button className="bk-link" onClick={() => slots.refetch()}>Réessayer</button></p>}
+          {slots.isError && <p className="bk-error" role="alert">La réservation en ligne est momentanément indisponible. <button className="bk-link" onClick={() => slots.refetch()}>Réessayer</button>
+            {(site.contact.phone || site.whatsapp) && <><br />Vous pouvez aussi prendre rendez-vous directement :{" "}
+              {site.contact.phone && <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`}>{site.contact.phone}</a>}
+              {site.contact.phone && site.whatsapp && " ou "}
+              {site.whatsapp && <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}.</>}</p>}
           {slots.data && openDays.length === 0 && <p className="bk-muted">Aucun créneau disponible pour le moment. Contactez le cabinet directement.</p>}
           {openDays.length > 0 && <>
             <div className="bk-days" role="listbox" aria-label="Jours disponibles">
